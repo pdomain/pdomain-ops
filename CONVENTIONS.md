@@ -111,7 +111,7 @@ implementation has landed. Route the promotion and spec retirement through
 
 Use `doc-retirer` to check inbound links, promote durable behavior, leave any
 required tombstone, and retire the spec. Then use `context-curator` to update
-current state, intent, and decisions before the final docgraph check.
+current state, intent, and decisions before the final agentic-docs check.
 
 **Why.** `docs/specs/` is the active working area. Implementing agents follow
 `Spec:` pointers to find their instructions. `docs/architecture/` is the
