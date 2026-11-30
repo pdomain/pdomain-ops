@@ -37,7 +37,7 @@ ci:
     set -euo pipefail
     if [[ -n ${AI:-} ]]; then exec just --quiet _ai ci; fi
     just setup pre-commit-check lint-check typecheck test build
-    agentic-docs check --strict --repo .
+    agent-practice-docs check --strict --repo .
 
 ci-slow:
     #!/usr/bin/env bash

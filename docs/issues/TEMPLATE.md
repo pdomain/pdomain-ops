@@ -1,7 +1,7 @@
-<!-- agentic-docs: ignore -->
+<!-- agent-practice-docs: ignore -->
 <!--
   ISSUE REPORT TEMPLATE — copy to docs/issues/YYYY-MM-DD-short-slug.md and fill in.
-  This file is excluded from the agentic-docs index (the marker above). The COPY you
+  This file is excluded from the agent-practice-docs index (the marker above). The COPY you
   create is a real governed node, so keep its frontmatter + Agent Index and add it
   to the canonical index in docs/issues/README.md. Link it from a context doc only
   when it changes current state or durable intent.

@@ -95,4 +95,4 @@ Checked against source and test coverage on 2026-11-07:
 - [Release history](CHANGELOG.md)
 - [Canonical agent guidance](AGENTS.md)
 - [Claude compatibility entry point](CLAUDE.md)
-- [Codex agentic-docs entry point](CODEX.md)
+- [Codex agent-practice-docs entry point](CODEX.md)
