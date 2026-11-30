@@ -58,6 +58,7 @@ exclude = [
     "**/.venv",
     "**/.venv-container",
     "/.docgraph/**",
+    "/.agentic-docs/**",
     "/.worktrees/**",
     "**/node_modules/**",
     "**/.ci-ai.log",

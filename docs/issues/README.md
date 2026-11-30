@@ -44,7 +44,7 @@ The same list is in [current state](../context/current-state.md).
 
 `docs/issues/` is the canonical tracker for bounded work: bugs, regressions,
 investigations, features, chores, and documentation work. GitHub Issues is not
-authoritative for this repository. Each report is an evidence-bearing docgraph
+authoritative for this repository. Each report is an evidence-bearing agentic-docs
 node, so work remains retrievable, reviewable, and versioned with the code.
 
 ## Convention
@@ -65,7 +65,7 @@ node, so work remains retrievable, reviewable, and versioned with the code.
     is open. Rejected or duplicate work uses the matching `Resolution` value.
   - `Parent`, `Children`, `Blocked by`, and `Blocks:` relative Markdown links,
     or `None`. Keep each dependency direction consistent in both reports.
-- **Issue state vs governed status:** the docgraph lifecycle is
+- **Issue state vs governed status:** the agentic-docs lifecycle is
   `draft → active → implemented → retired`. Express the *issue's* resolution state
   as a separate **`Resolution:`** line in the Agent Index (`Open` / `Resolved` /
   `Won't fix` / `Duplicate`) and a final `## Resolution` section. Map the governed
@@ -85,10 +85,10 @@ node, so work remains retrievable, reviewable, and versioned with the code.
   Context docs link here or to a specific issue only when the work changes
   current state or durable intent.
 - **Stage + reindex:** under `mode = "git"` a new doc is invisible until
-  `git add`ed; stage it, then `docgraph reindex` and `docgraph check --strict` the
+  `git add`ed; stage it, then `agentic-docs reindex` and `agentic-docs check --strict` the
   same turn (a new `dangling` blocks completion).
 - **Template:** copy `TEMPLATE.md` in this folder. It is index-excluded (a
-  top-of-file `<!-- docgraph: ignore -->` marker), so **do not markdown-link to
+  top-of-file `<!-- agentic-docs: ignore -->` marker), so **do not markdown-link to
   it** from a governed doc — the link would dangle. Refer to it by path / inline
   code.
 
