@@ -1,4 +1,4 @@
-<!-- docgraph: ignore -->
+<!-- agentic-docs: ignore -->
 
 # Evidence for the 2026-09-01 library structure survey
 
