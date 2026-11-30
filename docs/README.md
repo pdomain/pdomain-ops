@@ -38,4 +38,4 @@ Their `Resolution` fields and that index are authoritative.
 
 GitHub Issues is not a work-tracking source for this repository.
 
-[`AGENTIC-DOCS.md`](../AGENTIC-DOCS.md) defines the document lifecycle rules.
+[`AGENT-PRACTICE-DOCS.md`](../AGENT-PRACTICE-DOCS.md) defines the document lifecycle rules.

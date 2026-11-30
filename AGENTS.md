@@ -8,7 +8,7 @@ Kind: process
 
 # Agent guidance — pdomain-ops
 
-Read [AGENTIC-DOCS.md](AGENTIC-DOCS.md) for repository documentation retrieval and checks.
+Read [AGENT-PRACTICE-DOCS.md](AGENT-PRACTICE-DOCS.md) for repository documentation retrieval and checks.
 
 Python ops library for the `pdomain-*` suite: suite plumbing (registry, prefs,
 sibling-spawn, desktop), GPU dispatch (StageDispatcher / LongJobRunner),
