@@ -1,5 +1,7 @@
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 set positional-arguments
+# Machine-local settings, such as BUILD_SCRATCH_ROOT. Git ignores this file.
+set dotenv-filename := ".env.just"
 
 # Copy this wrapper and install-hooks with the shell setting to sibling justfiles.
 [private]
@@ -36,8 +38,31 @@ ci:
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -n ${AI:-} ]]; then exec just --quiet _ai ci; fi
-    just setup pre-commit-check lint-check typecheck test build
+    just setup pre-commit-check lint-check typecheck
+    # test takes variadic arguments, so it must not share a line with other recipes.
+    just test
+    just build docs
+    just agent-practice-sprawl --strict
+
+# Same full gate as ci.
+check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -n ${AI:-} ]]; then exec just --quiet _ai check; fi
+    just ci
+
+# Check indexed documentation with Agent Practice Docs.
+docs:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -n ${AI:-} ]]; then exec just --quiet _ai docs; fi
     agent-practice-docs check --strict --repo .
+
+# Compare the code with the Agent Practice Sprawl baseline. Pass check options, such as --format json.
+agent-practice-sprawl *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    exec agent-practice-sprawl check --no-update "$@"
 
 ci-slow:
     #!/usr/bin/env bash
@@ -84,11 +109,13 @@ typecheck:
     if [[ -n ${AI:-} ]]; then exec just --quiet _ai typecheck; fi
     uv run basedpyright pdomain_ops --level error
 
-test:
+# agent-practice-builds: pytest
+[doc("Run pytest in parallel. Pass options or paths, such as -k 'one or two'.")]
+test *args:
     #!/usr/bin/env bash
     set -euo pipefail
-    if [[ -n ${AI:-} ]]; then exec just --quiet _ai test; fi
-    uv run pytest -n auto
+    if [[ -n ${AI:-} ]]; then exec just --quiet _ai test "$@"; fi
+    exec scripts/with-build-scratch uv run pytest -n auto "$@"
 
 build:
     #!/usr/bin/env bash
@@ -145,6 +172,8 @@ clean:
     set -euo pipefail
     if [[ -n ${AI:-} ]]; then exec just --quiet _ai clean; fi
     rm -rf dist .pytest_cache .ruff_cache htmlcov
+    # Also remove this project's finished test runs under BUILD_SCRATCH_ROOT. Runs still in use stay.
+    scripts/clean-build-scratch pdomain-ops
 
 upgrade-deps:
     #!/usr/bin/env bash
