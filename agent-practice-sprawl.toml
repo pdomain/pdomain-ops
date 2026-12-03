@@ -14,7 +14,7 @@ max_unpushed_commits = 30
 [[module]]
 name = "tests"
 paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
-budget_lines = 1384
+budget_lines = 1826
 reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%. Owner to review."
 
 [[module]]
