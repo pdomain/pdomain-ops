@@ -180,9 +180,6 @@
       "tests.pdomain_ops.suite::clusters": {
         "value": 0
       },
-      "tests.pdomain_ops::clusters": {
-        "value": 0
-      },
       "tests.scripts::clusters": {
         "value": 0
       }

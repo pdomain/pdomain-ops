@@ -95,6 +95,8 @@ change any step below.
 
 <!-- workspace-process:end -->
 
+The full gate is `just ci`; `just check` runs the same gate. Run it before reporting work done.
+
 <!-- >>> repo-setup:repo-facts sha256:084e53f2a38bb4da1c0d67dfbf89d384e4f96076d18d2ed24eff3e4f01c14757 -->
 ## Repository facts
 

@@ -84,8 +84,10 @@ cython_debug/
 
 # Claude Code session state — agent memory canonical home is
 # /workspaces/ocr-container/.claude/agent-memory/, not per-repo. If you
-# see a .claude/ tree here, it is leakage; clean it up.
-.claude/
+# see a .claude/ tree here, it is leakage; clean it up. The shared
+# permission allow list in .claude/settings.json is the one tracked file.
+.claude/*
+!.claude/settings.json
 
 # Local git worktrees created for repo-scoped agent work.
 .worktrees/
@@ -102,3 +104,4 @@ cython_debug/
 .venv/.pdomain-local-mode
 /.docgraph/
 /.agent-practice-docs/
+.env.just
