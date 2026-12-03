@@ -1,0 +1,128 @@
+[growth]
+mode = "observe"
+dup_min_lines = 8
+source = ["**/*.c", "**/*.cc", "**/*.cjs", "**/*.cpp", "**/*.cts", "**/*.go", "**/*.h", "**/*.hpp", "**/*.java", "**/*.js", "**/*.jsx", "**/*.mjs", "**/*.mts", "**/*.py", "**/*.rb", "**/*.rs", "**/*.sh", "**/*.ts", "**/*.tsx"]
+tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+generated = ["docs/**/templates/**"]
+vendor = []
+
+[hygiene]
+require_files = ["AGENTS.md"]
+pytest_timeout = true
+max_unpushed_commits = 30
+
+[[module]]
+name = "tests"
+paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+budget_lines = 1384
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%. Owner to review."
+
+[[module]]
+name = "tests.pdomain_ops"
+paths = []
+tests = ["tests/test_blob_store.py", "tests/test_page_aggregate.py", "tests/test_page_server.py"]
+budget_lines = 442
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_ops module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "tests.pdomain_ops.gpu"
+paths = []
+tests = ["tests/gpu/**"]
+budget_lines = 2517
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_ops.gpu module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "tests.pdomain_ops.pages"
+paths = []
+tests = ["tests/pages/**"]
+budget_lines = 285
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_ops.pages module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "tests.pdomain_ops.suite"
+paths = []
+tests = ["tests/suite/**"]
+budget_lines = 3936
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the pdomain_ops.suite module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "tests.scripts"
+paths = []
+tests = ["tests/scripts/**", "tests/test_git_master_sources.py"]
+budget_lines = 964
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%, capped at 2000 lines. Owner to review."
+owns = "Tests the scripts module."
+capabilities = []
+consumers = []
+
+[[module]]
+name = "pdomain_ops.gpu"
+paths = ["pdomain_ops/gpu/**"]
+budget_lines = 1993
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%. Owner to review."
+owns = ""
+capabilities = ["database", "subprocess"]
+consumers = ["pdomain_ops.schemas", "pdomain_ops.suite"]
+
+[[module]]
+name = "pdomain_ops.pages"
+paths = ["pdomain_ops/pages/**"]
+budget_lines = 235
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = ["pdomain_ops"]
+
+[[module]]
+name = "pdomain_ops.schemas"
+paths = ["pdomain_ops/schemas/**"]
+budget_lines = 197
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = []
+
+[[module]]
+name = "pdomain_ops.suite"
+paths = ["pdomain_ops/suite/**"]
+budget_lines = 2978
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%. Owner to review."
+owns = ""
+capabilities = ["network", "subprocess"]
+consumers = ["pdomain_ops", "pdomain_ops.gpu", "pdomain_ops.schemas"]
+
+[[module]]
+name = "pdomain_ops"
+paths = ["pdomain_ops/**"]
+budget_lines = 1004
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%. Owner to review."
+owns = ""
+capabilities = ["network"]
+consumers = []
+
+[[module]]
+name = "scripts"
+paths = ["scripts/**"]
+budget_lines = 2902
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = []
+
+[[module]]
+name = "unassigned"
+paths = []
+budget_lines = 0
+reason = "Set by agent-practice-sprawl init 2026-12-02: current size plus 15%. Owner to review."

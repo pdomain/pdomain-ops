@@ -1,0 +1,634 @@
+{
+  "graph_rule": 1,
+  "sections": {
+    "arch-api-break": {},
+    "arch-crossing": {},
+    "arch-dead-code": {},
+    "arch-dead-shim": {},
+    "arch-divergent": {},
+    "arch-middle-man": {
+      "pdomain_ops/page_aggregate.py::_PageRecordTranscoding": {
+        "value": 1
+      },
+      "pdomain_ops/page_aggregate.py::_ProjectRecordTranscoding": {
+        "value": 1
+      },
+      "pdomain_ops/page_aggregate.py::_ProvenanceNodeTranscoding": {
+        "value": 1
+      },
+      "pdomain_ops/page_server.py::LocalPageStore": {
+        "value": 1
+      }
+    },
+    "arch-passthrough": {
+      "pdomain_ops/desktop.py::<module>": {
+        "value": 2
+      },
+      "pdomain_ops/gpu/local_jobs.py::<module>": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/local_stage.py::<module>": {
+        "value": 1
+      },
+      "pdomain_ops/page_aggregate.py::<module>": {
+        "value": 3
+      },
+      "pdomain_ops/page_server.py::<module>": {
+        "value": 6
+      },
+      "pdomain_ops/suite/device_routes.py::<module>": {
+        "value": 1
+      }
+    },
+    "arch-repeated-literal": {
+      "literal::PDOMAIN_INDEX_URL": {
+        "value": 2
+      }
+    },
+    "arch-shim": {},
+    "arch-single-impl": {},
+    "arch-unstable-interface": {},
+    "arch-unused-dependency": {
+      "pyproject.toml::PyQt6": {
+        "value": 1
+      },
+      "pyproject.toml::PyQt6-WebEngine": {
+        "value": 1
+      },
+      "pyproject.toml::httpx2": {
+        "value": 1
+      },
+      "pyproject.toml::pdomain-book-contracts": {
+        "value": 1
+      },
+      "pyproject.toml::pywebview": {
+        "value": 1
+      },
+      "pyproject.toml::qtpy": {
+        "value": 1
+      },
+      "pyproject.toml::starlette": {
+        "value": 1
+      }
+    },
+    "arch-version-pair": {},
+    "boundary-edges": {},
+    "boundary-edges-full": {},
+    "clones": {
+      "pdomain_ops/schemas/doctr_export.py <> pdomain_ops/suite/shared_paths.py": {
+        "value": 22
+      },
+      "pdomain_ops/suite/prefs.py <> pdomain_ops/suite/shared_paths.py": {
+        "value": 15
+      }
+    },
+    "edges": {
+      "pdomain_ops -> pdomain_ops.pages : pdomain_ops/pages/__init__.py": {
+        "value": 1
+      },
+      "pdomain_ops -> pdomain_ops.pages : pdomain_ops/pages/provenance.py": {
+        "value": 1
+      },
+      "pdomain_ops -> pdomain_ops.pages : pdomain_ops/pages/records.py": {
+        "value": 1
+      },
+      "pdomain_ops -> pdomain_ops.suite : pdomain_ops/suite/ports.py": {
+        "value": 1
+      },
+      "pdomain_ops -> pdomain_ops.suite : pdomain_ops/suite/routes.py": {
+        "value": 1
+      },
+      "pdomain_ops -> pdomain_ops.suite : pdomain_ops/suite/single_instance.py": {
+        "value": 1
+      },
+      "pdomain_ops -> pdomain_ops.suite : pdomain_ops/suite/types.py": {
+        "value": 1
+      },
+      "pdomain_ops.gpu -> pdomain_ops.suite : pdomain_ops/suite/paths.py": {
+        "value": 1
+      },
+      "pdomain_ops.schemas -> pdomain_ops.gpu : pdomain_ops/gpu/types.py": {
+        "value": 1
+      },
+      "pdomain_ops.schemas -> pdomain_ops.suite : pdomain_ops/suite/device_routes.py": {
+        "value": 1
+      },
+      "pdomain_ops.schemas -> pdomain_ops.suite : pdomain_ops/suite/sibling_spawn.py": {
+        "value": 1
+      },
+      "pdomain_ops.schemas -> pdomain_ops.suite : pdomain_ops/suite/types.py": {
+        "value": 1
+      },
+      "pdomain_ops.schemas -> pdomain_ops.suite : pdomain_ops/suite/update_routes.py": {
+        "value": 1
+      },
+      "pdomain_ops.suite -> pdomain_ops.gpu : pdomain_ops/gpu/device.py": {
+        "value": 1
+      },
+      "pdomain_ops.suite -> pdomain_ops.gpu : pdomain_ops/gpu/device_probe.py": {
+        "value": 1
+      }
+    },
+    "exceptions": {},
+    "fork-or-upstream": {},
+    "functions": {
+      "scripts/real_pgdp_review_proof.py::_behavior_observations": {
+        "value": 25
+      },
+      "scripts/real_pgdp_review_proof.py::_source_visible_text": {
+        "value": 16
+      },
+      "scripts/real_pgdp_review_proof.py::load_cases": {
+        "value": 18
+      },
+      "scripts/real_pgdp_review_proof.py::main": {
+        "value": 16
+      },
+      "scripts/real_pgdp_review_proof.py::populate_proof_evidence": {
+        "value": 26
+      },
+      "scripts/release-common.sh::pdomain_release_main": {
+        "value": 24
+      }
+    },
+    "module-capability": {},
+    "module-cluster": {
+      "pdomain_ops.gpu::clusters": {
+        "value": 1
+      },
+      "pdomain_ops.pages::clusters": {
+        "value": 1
+      },
+      "pdomain_ops.schemas::clusters": {
+        "value": 1
+      },
+      "pdomain_ops.suite::clusters": {
+        "value": 1
+      },
+      "pdomain_ops::clusters": {
+        "value": 0
+      },
+      "scripts::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_ops.gpu::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_ops.pages::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_ops.suite::clusters": {
+        "value": 0
+      },
+      "tests.pdomain_ops::clusters": {
+        "value": 0
+      },
+      "tests.scripts::clusters": {
+        "value": 0
+      }
+    },
+    "module-cochange": {},
+    "module-consumer": {},
+    "module-prefixes": {},
+    "module-surface": {
+      "pdomain_ops.gpu::export": {
+        "value": 22
+      },
+      "pdomain_ops.pages::export": {
+        "value": 11
+      },
+      "pdomain_ops.suite::export": {
+        "value": 16
+      },
+      "pdomain_ops.suite::route": {
+        "value": 11
+      },
+      "pdomain_ops::export": {
+        "value": 14
+      }
+    },
+    "reimplementation": {
+      "pdomain_ops/suite/prefs.py::_read_raw#json-io": {
+        "value": 1
+      },
+      "pdomain_ops/suite/prefs.py::_write_raw#json-io": {
+        "value": 1
+      },
+      "pdomain_ops/suite/shared_paths.py::_read_raw#json-io": {
+        "value": 1
+      },
+      "pdomain_ops/suite/single_instance.py::acquire#json-io": {
+        "value": 1
+      },
+      "pdomain_ops/suite/storage.py::list_prefix#2#path-contain": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::_page_text#json-io": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::_write_report#atomic-write": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::_write_report#json-io": {
+        "value": 1
+      }
+    },
+    "smell-async": {
+      "pdomain_ops/gpu/local_jobs.py::submit_with_process": {
+        "value": 1
+      },
+      "pdomain_ops/suite/sibling_spawn.py::launch": {
+        "value": 1
+      }
+    },
+    "smell-changelog-comment": {},
+    "smell-cognitive-complexity": {
+      "pdomain_ops/suite/component_siblings.py::other_uv_tools_absent": {
+        "value": 1
+      },
+      "pdomain_ops/suite/components.py::_read": {
+        "value": 1
+      },
+      "pdomain_ops/suite/device_routes.py::mount_device_routes": {
+        "value": 1
+      },
+      "pdomain_ops/suite/routes.py::mount_routes": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::_behavior_observations": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::_has_nonempty_verse_metadata": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::_page_ocr_word_snapshot": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::_region_review_targets": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::_source_visible_text": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::load_cases": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::populate_proof_evidence": {
+        "value": 1
+      }
+    },
+    "smell-cognitive-complexity-full": {},
+    "smell-commented-out-code": {},
+    "smell-commented-out-code-full": {},
+    "smell-complex-boolean": {},
+    "smell-deep-nesting": {},
+    "smell-doc-signature-mismatch": {
+      "pdomain_ops/desktop.py::_default_acquire_instance": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::_default_focus_existing": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::_default_open_window": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::_default_resolve_port": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::_default_start_server": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::_default_wait_healthy": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::_preferred_qt_platform": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::_run_tray": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::_should_override_qt_plugin_path": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::run_windowed": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/default_stages.py::_ocr_cpu_impl": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/device.py::pick_doctr_batch_sizes": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/modal_dispatcher.py::__init__": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/shared_container_dispatcher.py::__init__": {
+        "value": 1
+      },
+      "pdomain_ops/page_aggregate.py::rotation_updated": {
+        "value": 1
+      },
+      "pdomain_ops/suite/desktop.py::_desktop_filename": {
+        "value": 1
+      },
+      "pdomain_ops/suite/desktop.py::install_shortcut": {
+        "value": 1
+      },
+      "pdomain_ops/suite/desktop.py::remove_shortcut": {
+        "value": 1
+      },
+      "pdomain_ops/suite/shared_paths.py::publish_shared_path": {
+        "value": 1
+      },
+      "pdomain_ops/suite/shared_paths.py::resolve_shared_path": {
+        "value": 1
+      },
+      "pdomain_ops/suite/sibling_spawn.py::build_launch_argv": {
+        "value": 1
+      },
+      "pdomain_ops/suite/single_instance.py::_lock_path": {
+        "value": 1
+      },
+      "pdomain_ops/suite/single_instance.py::_pid_alive": {
+        "value": 1
+      },
+      "pdomain_ops/suite/single_instance.py::acquire": {
+        "value": 1
+      },
+      "pdomain_ops/suite/single_instance.py::read_live": {
+        "value": 1
+      },
+      "pdomain_ops/suite/update.py::check_latest": {
+        "value": 1
+      },
+      "pdomain_ops/suite/update.py::parse_index_versions": {
+        "value": 1
+      },
+      "scripts/git_master_sources.py::flip_sources": {
+        "value": 1
+      }
+    },
+    "smell-file-complexity": {
+      "pdomain_ops/gpu/device_probe.py::<module>": {
+        "value": 1
+      },
+      "pdomain_ops/suite/components.py::<module>": {
+        "value": 1
+      },
+      "pdomain_ops/suite/model_components.py::<module>": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::<module>": {
+        "value": 1
+      }
+    },
+    "smell-furb": {
+      "scripts/real_pgdp_review_proof.py::_job_elapsed_ms": {
+        "value": 2
+      }
+    },
+    "smell-hedging-comment": {},
+    "smell-narrating-comment": {
+      "pdomain_ops/desktop.py::_default_open_window": {
+        "value": 3
+      },
+      "pdomain_ops/desktop.py::run_windowed._watchdog": {
+        "value": 1
+      }
+    },
+    "smell-numbered-name": {},
+    "smell-or-true": {
+      "scripts/ci-against-master.sh::restore": {
+        "value": 1
+      },
+      "scripts/local-check.sh::<module>": {
+        "value": 1
+      },
+      "scripts/release-common.sh::<module>": {
+        "value": 1
+      },
+      "scripts/update-pdomain-deps.sh::<module>": {
+        "value": 2
+      }
+    },
+    "smell-perf": {},
+    "smell-placeholder": {
+      "pdomain_ops/gpu/modal_dispatcher.py::run_ocr_batch": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/shared_container_dispatcher.py::process_page": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/shared_container_dispatcher.py::run_batch": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/shared_container_dispatcher.py::run_ocr": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/shared_container_dispatcher.py::run_ocr_batch": {
+        "value": 1
+      },
+      "pdomain_ops/page_server.py::get_page": {
+        "value": 1
+      },
+      "pdomain_ops/page_server.py::get_project": {
+        "value": 1
+      },
+      "pdomain_ops/page_server.py::save_page": {
+        "value": 1
+      },
+      "pdomain_ops/page_server.py::save_project": {
+        "value": 1
+      },
+      "pdomain_ops/suite/types.py::from_env": {
+        "value": 1
+      }
+    },
+    "smell-skipped-test": {},
+    "smell-suppression": {
+      "pdomain_ops/desktop.py::_default_open_window": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::_default_wait_healthy": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::_run_tray": {
+        "value": 1
+      },
+      "pdomain_ops/desktop.py::restart": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/default_stages.py::_ocr_local_impl": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/device.py::_cuda_available": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/device.py::pick_device": {
+        "value": 2
+      },
+      "pdomain_ops/gpu/device_probe.py::_lspci_nvidia_names": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/device_probe.py::_nvidia_smi_names": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/doctr_batch.py::_empty_cuda_cache": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/modal_app.py::<module>": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/modal_dispatcher.py::_load_function": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/types.py::<module>": {
+        "value": 1
+      },
+      "pdomain_ops/page_aggregate.py::<module>": {
+        "value": 1
+      },
+      "pdomain_ops/pages/payload.py::<module>": {
+        "value": 2
+      },
+      "pdomain_ops/pages/provenance.py::<module>": {
+        "value": 1
+      },
+      "pdomain_ops/pages/records.py::<module>": {
+        "value": 4
+      },
+      "pdomain_ops/schemas/doctr_export.py::<module>": {
+        "value": 1
+      },
+      "pdomain_ops/schemas/emit.py::main": {
+        "value": 1
+      },
+      "pdomain_ops/suite/bootstrap.py::bootstrap_spa": {
+        "value": 3
+      },
+      "pdomain_ops/suite/shared_paths.py::_read_raw": {
+        "value": 1
+      },
+      "pdomain_ops/suite/update.py::check_latest": {
+        "value": 1
+      },
+      "pdomain_ops/suite/update.py::is_editable_install": {
+        "value": 1
+      }
+    },
+    "smell-swallowed-exception": {
+      "pdomain_ops/desktop.py::_default_wait_healthy": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/default_stages.py::_ocr_local_impl": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/device.py::_cuda_available": {
+        "value": 2
+      },
+      "pdomain_ops/gpu/device.py::_cuda_free_bytes": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/device.py::_mps_available": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/device.py::_physical_cores": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/doctr_batch.py::_empty_cuda_cache": {
+        "value": 1
+      },
+      "pdomain_ops/gpu/local_jobs.py::_supervise": {
+        "value": 1
+      },
+      "pdomain_ops/suite/bootstrap.py::bootstrap_spa": {
+        "value": 1
+      },
+      "pdomain_ops/suite/prefs.py::_read_raw": {
+        "value": 1
+      },
+      "pdomain_ops/suite/registry.py::_read_raw": {
+        "value": 1
+      },
+      "pdomain_ops/suite/registry.py::list_installed": {
+        "value": 1
+      },
+      "pdomain_ops/suite/shared_paths.py::_read_raw": {
+        "value": 1
+      },
+      "pdomain_ops/suite/sibling_spawn.py::launch": {
+        "value": 2
+      },
+      "pdomain_ops/suite/update.py::check_latest": {
+        "value": 1
+      },
+      "pdomain_ops/suite/update.py::is_editable_install": {
+        "value": 1
+      },
+      "tests/suite/test_local_file_prefs_lock_timeout.py::<module>": {
+        "value": 1
+      },
+      "tests/suite/test_local_file_prefs_write.py::<module>": {
+        "value": 2
+      },
+      "tests/suite/test_local_toml_registry_write.py::<module>": {
+        "value": 2
+      },
+      "tests/suite/test_shared_paths.py::<module>": {
+        "value": 1
+      }
+    },
+    "smell-swallowed-exception-full": {},
+    "smell-test-without-assertion": {
+      "tests/gpu/test_jobs_db_schema.py::<module>": {
+        "value": 1
+      },
+      "tests/suite/test_desktop.py::<module>": {
+        "value": 1
+      },
+      "tests/suite/test_local_toml_registry_write.py::<module>": {
+        "value": 1
+      },
+      "tests/suite/test_ports.py::<module>": {
+        "value": 1
+      },
+      "tests/test_desktop_run_windowed.py::<module>": {
+        "value": 2
+      }
+    },
+    "smell-todo-without-owner": {},
+    "smell-too-many-parameters": {
+      "pdomain_ops/gpu/default_stages.py::_make_doctr_finetuned_sync": {
+        "value": 1
+      },
+      "pdomain_ops/suite/component_siblings.py::macos_ocr_sibling_absent": {
+        "value": 1
+      },
+      "pdomain_ops/suite/components.py::acquire": {
+        "value": 1
+      },
+      "pdomain_ops/suite/components.py::remove": {
+        "value": 1
+      },
+      "pdomain_ops/suite/runtime_components.py::remove_runtime": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::_run_case_sequence": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::_run_region_review_sequence": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::build_setup_report": {
+        "value": 1
+      },
+      "scripts/real_pgdp_review_proof.py::run_public_proof": {
+        "value": 1
+      }
+    },
+    "smell-too-many-returns": {},
+    "smell-vague-name": {},
+    "vendor-or-clean-room": {}
+  },
+  "version": 1
+}
