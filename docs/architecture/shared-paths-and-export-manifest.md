@@ -2,7 +2,7 @@
 Status: built
 Owner: CT
 Created: 2026-07-13
-Last verified: 2026-11-07
+Last verified: 2026-12-15
 Kind: architecture
 ---
 
@@ -72,3 +72,5 @@ from internal modules.
   `_tbd/ocr-container-docs/archive/plans/2026-05-17-pd-book-tools-pydantic-core-schemas.md`
 - **Verified:** 2026-11-07 by reading the code and focused tests above. Corrupt
   JSON and non-object roots have tests; malformed nested `paths` values do not.
+- **Re-verified:** 2026-12-15 (`just ci`); no changes to shared-paths or export
+  manifest modules since `1dbd77d`.

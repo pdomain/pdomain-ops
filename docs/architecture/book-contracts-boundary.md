@@ -2,7 +2,7 @@
 Status: built
 Owner: CT
 Created: 2026-11-13
-Last verified: 2026-11-13
+Last verified: 2026-12-15
 Kind: architecture
 ---
 
@@ -18,7 +18,7 @@ outcomes remain in the [extraction plan](../plans/2026-09-01-extract-book-contra
 
 - **Kind:** architecture
 - **Status:** built
-- **Last verified:** 2026-11-13
+- **Last verified:** 2026-12-15
 - **Read when:** changing contracts imports or deciding where a shared type belongs.
 - **Search terms:** book contracts, module layout, extraction, image provider, dependency direction.
 
@@ -100,3 +100,6 @@ this extraction; retiring it remains separate work.
   were not rerun in this migration. Historical line counts are not current
   measurements, and stored-data compatibility and repository retirement
   remain unproved.
+- **Re-verified:** 2026-12-15 against `pyproject.toml` and `uv.lock` in this
+  repository (`pdomain-book-contracts>=0.3.1`, `pdomain-book-tools>=0.31.3`).
+  Sibling repositories were not re-inspected on this host.

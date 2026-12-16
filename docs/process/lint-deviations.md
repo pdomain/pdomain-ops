@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-05-22
-Last verified: 2026-11-07
+Last verified: 2026-12-15
 Kind: process
 ---
 
@@ -76,8 +76,8 @@ as annotations:
   type.
 - `pdomain_ops/pages/records.py`: `datetime`, `Path`, and `UUID` (`TC003`) and
   `ProvenanceGraph` (`TC001`) are Pydantic field types.
-- `pdomain_ops/schemas/doctr_export.py`: `datetime` and `Path` (`TC003`) are
-  Pydantic field types.
+- `pdomain_ops/schemas/doctr_export.py`: `datetime` (`TC003`) is a Pydantic
+  field type.
 - `tests/test_desktop_run_windowed.py`: `threading` (`TC003`) is used at
   runtime for `threading.Event`.
 - `tests/test_lifecycle_integration.py`: `Path` and `UUID` (`TC003`) are
@@ -240,12 +240,12 @@ the underlying type issue.
 
 ## Verification evidence
 
-On 2026-11-07, the inline catalog was checked with
+On 2026-12-15, the inline catalog was checked with
 `rg -n 'pyright: ignore|type: ignore|noqa' pdomain_ops tests scripts`.
-Config-level entries were compared with `pyproject.toml`, `Makefile`, and
+Config-level entries were compared with `pyproject.toml`, `justfile`, and
 `.pre-commit-config.yaml`. No baseline file is tracked. Commit `03acbc0`
 deleted `scripts/update_github_actions.py` and its tests; its suppression is
 therefore no longer part of this catalog. This inspection verifies the
 inventory and gate configuration; it does not substitute for running the gates.
-The same day's `make ci` passed with zero basedpyright errors or warnings and
-464 tests passed, one skipped because Modal is absent.
+The same day's `just ci` passed with zero basedpyright errors or warnings and
+554 tests passed, one skipped because Modal is absent.

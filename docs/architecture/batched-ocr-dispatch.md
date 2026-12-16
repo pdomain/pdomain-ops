@@ -2,7 +2,7 @@
 Status: built
 Owner: CT
 Created: 2026-07-13
-Last verified: 2026-11-10
+Last verified: 2026-12-15
 Kind: architecture
 ---
 
@@ -96,3 +96,5 @@ transports are unbuilt. Their stubs must not be described as available backends.
   of `_pages_from_ocr_result` and `tests/gpu/test_doctr_batch.py`. Commits
   `ac74d7d` and `a8f9ee5` normalize both return forms and preserve per-page
   rotation. The cases use OCR doubles and do not measure real GPU capacity.
+- **Re-verified:** 2026-12-15 (`just ci`); no changes under `pdomain_ops/gpu/`
+  since `1dbd77d`.

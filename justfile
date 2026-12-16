@@ -3,6 +3,11 @@ set positional-arguments
 # Machine-local settings, such as BUILD_SCRATCH_ROOT. Git ignores this file.
 set dotenv-filename := ".env.just"
 
+# Wait for spare CPU before test, typecheck, check, and ci. No-op if wait-for-cpu is missing.
+[private]
+_wait-cpu:
+    @if command -v wait-for-cpu >/dev/null 2>&1; then wait-for-cpu; fi
+
 # Copy this wrapper and install-hooks with the shell setting to sibling justfiles.
 [private]
 _ai +args:
@@ -34,7 +39,7 @@ install-hooks:
     fi
 
 [default]
-ci:
+ci: _wait-cpu
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -n ${AI:-} ]]; then exec just --quiet _ai ci; fi
@@ -45,7 +50,7 @@ ci:
     just agent-practice-sprawl --strict
 
 # Same full gate as ci.
-check:
+check: _wait-cpu
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -n ${AI:-} ]]; then exec just --quiet _ai check; fi
@@ -103,7 +108,7 @@ format:
     if [[ -n ${AI:-} ]]; then exec just --quiet _ai format; fi
     uv run ruff format pdomain_ops tests
 
-typecheck:
+typecheck: _wait-cpu
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -n ${AI:-} ]]; then exec just --quiet _ai typecheck; fi
@@ -111,7 +116,7 @@ typecheck:
 
 # agent-practice-builds: pytest
 [doc("Run pytest in parallel. Pass options or paths, such as -k 'one or two'.")]
-test *args:
+test *args: _wait-cpu
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -n ${AI:-} ]]; then exec just --quiet _ai test "$@"; fi
@@ -171,9 +176,18 @@ clean:
     #!/usr/bin/env bash
     set -euo pipefail
     if [[ -n ${AI:-} ]]; then exec just --quiet _ai clean; fi
-    rm -rf dist .pytest_cache .ruff_cache htmlcov
+    rm -rf dist .pytest_cache .ruff_cache htmlcov .coverage .coverage.*
     # Also remove this project's finished test runs under BUILD_SCRATCH_ROOT. Runs still in use stay.
     scripts/clean-build-scratch pdomain-ops
+
+# Copy .env.just into each new git worktree of this checkout (idempotent).
+install-worktree-hook:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -n ${AI:-} ]]; then exec just --quiet _ai install-worktree-hook; fi
+    cmd='m=$(git worktree list --porcelain | sed -n "1s/^worktree //p"); f="$m/scripts/copy-build-scratch-env"; test ! -f "$f" || sh "$f"'
+    git config --local hook.build-scratch-env.command "$cmd"
+    git config --local --replace-all hook.build-scratch-env.event post-checkout
 
 upgrade-deps:
     #!/usr/bin/env bash

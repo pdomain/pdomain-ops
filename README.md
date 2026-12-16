@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-05-19
-Last verified: 2026-11-07
+Last verified: 2026-12-15
 Kind: usage
 ---
 
@@ -81,10 +81,11 @@ local dispatcher.
 
 ## Verification evidence
 
-Checked against source and test coverage on 2026-11-07:
+Checked against source and test coverage on 2026-12-15 (`just ci`):
 
-- `pdomain_ops/suite/types.py`, `auth.py`, `storage.py`, and `routes.py`;
-  `tests/suite/test_auth.py`, `test_storage.py`, and `test_mount_routes_signature.py`.
+- `pdomain_ops/suite/types.py`, `auth.py`, `storage.py`, `routes.py`, and
+  `components.py`; `tests/suite/test_auth.py`, `test_storage.py`,
+  `test_mount_routes_signature.py`, and `test_components.py`.
 - `pdomain_ops/suite/ports.py` and `register_self.py`;
   `tests/suite/test_ports.py` and `test_register_self.py`.
 - `pdomain_ops/gpu/default_stages.py` and `schemas/emit.py`;

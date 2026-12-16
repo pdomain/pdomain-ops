@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-11-08
-Last verified: 2026-11-12
+Last verified: 2026-12-15
 Kind: runbook
 ---
 
@@ -15,7 +15,7 @@ Use the labeler's JSON control client to prepare PGDP pages, run scan OCR, inspe
 - **Kind:** runbook
 - **Status:** active
 - **Owner:** CT
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-15
 - **Read when:** operating the development P3/F2 review flow or running its real-data proof.
 - **Search terms:** PGDP, P3, F2, API, automation, viewer, Tesseract, real proof
 
@@ -210,7 +210,7 @@ jq . "$REVIEW_ROOT/data/doctr-export/$PROJECT_ID/all/regions/structure.json"
 
 ## Verification
 
-The real-data proof selects nine pages across Poems, European Statistics and Century magazine. Keep every selected page in the report, including partial and exhausted alignments. The harness on this repository's master is `scripts/real_pgdp_review_proof.py`, committed in `adb148d`. It checks raw OCR identities, review persistence, exported verse, paired columns, and false column proposals on single-column quotations. The quotation continuation must retain an F2-backed blockquote proposal. The historical 2026-11-08 invocation used `.worktrees/p3-f2-proof`, which no longer exists. The command below uses the current checkout and its locked environment. Its paths were inspected on 2026-11-13; the live proof was not rerun.
+The real-data proof selects nine pages across Poems, European Statistics and Century magazine. Keep every selected page in the report, including partial and exhausted alignments. The harness on this repository's master is `scripts/real_pgdp_review_proof.py`, committed in `adb148d`. It checks raw OCR identities, review persistence, exported verse, paired columns, and false column proposals on single-column quotations. The quotation continuation must retain an F2-backed blockquote proposal. The historical 2026-11-08 invocation used `.worktrees/p3-f2-proof`, which no longer exists. The command below uses the current checkout and its locked environment. Its local harness and fixture paths were re-checked on 2026-12-15; the live proof was not rerun.
 
 Run the harness against the installed build, keeping its prepared output under the same books root used by the server:
 
