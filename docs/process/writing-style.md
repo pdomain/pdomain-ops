@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-07-15
-Last verified: 2026-11-07
+Last verified: 2026-12-15
 Kind: process
 ---
 
@@ -64,7 +64,7 @@ paragraphs. Remove filler.
 
 ## Verification evidence
 
-Checked on 2026-11-07 against the readable-output rules in `AGENTS.md`, the
+Checked on 2026-12-15 against the readable-output rules in `AGENTS.md`, the
 writing skill routing in `CONVENTIONS.md`, and the reinstatement entry in
 [`../context/decisions.md`](../context/decisions.md). The local additions remain
 in place. These are writing instructions, not claims about runtime behavior.

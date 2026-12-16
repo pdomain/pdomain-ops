@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-08-08
-Last verified: 2026-11-07
+Last verified: 2026-12-15
 Kind: issue
 Level: I1
 ---
@@ -14,7 +14,7 @@ Level: I1
 - **Kind:** issue
 - **Status:** active
 - **Level:** I1
-- **Last verified:** 2026-11-07
+- **Last verified:** 2026-12-15
 - **Resolution:** Open
 - **Issue type:** Bug
 - **Priority:** P1
@@ -52,6 +52,8 @@ recreate the deleted workflows by following the historical next steps.
 Checked repository source at `9234e21` and live read-only GitHub API state:
 
 - `git show 7ff9c7d` records the workflow removal. No workflow directory exists.
+  Confirmed `.github/workflows/` remains absent locally on 2026-12-15; live
+  GitHub branch and PR state was not re-queried from this offload host.
 - `gh api repos/pdomain/pdomain-ops/branches/master/protection` returns
   HTTP 404, `Branch not protected`.
 - The paginated branches endpoint lists thirteen `dep-refresh/` branches.

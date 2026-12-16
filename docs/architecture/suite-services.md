@@ -2,7 +2,7 @@
 Status: built
 Owner: CT
 Created: 2026-07-13
-Last verified: 2026-11-07
+Last verified: 2026-12-15
 Kind: architecture
 ---
 
@@ -18,7 +18,7 @@ Kind: architecture
   single instance, shared paths, schema emitter.
 
 The shared suite services set boundaries for devices, updates, desktop launch,
-single-instance state, paths, and schemas.
+single-instance state, shared component ownership, paths, storage, and schemas.
 
 ## Device and preference boundary
 
@@ -74,10 +74,30 @@ contains optional native window seams. It does not require one desktop UI
 transport. It also does not claim that pywebview, Qt, or AppImage is the
 suite-wide frontend.
 
-## Path and schema boundaries
+## Shared component ownership boundary
+
+`ComponentRegistry` tracks provenance and per-app claims for shared OCR
+components in `components.json` under the suite data directory, guarded by a
+file lock and atomic writes. It supports recording created instances, acquiring
+single or batched components by exact fingerprint, releasing app claims during
+uninstall, and removing an exact instance only when the requesting app is its
+sole claimant, sibling checks confirm safety, and the live fingerprint still
+matches.
+
+Helper modules define exact identities and cleanup previews for Hugging Face
+model snapshots (including deduplicated blob caches), shared Python packages,
+sibling-app checks, and Windows Visual C++ Redistributable registrations.
+
+## Path, storage, and schema boundaries
 
 Named filesystem exchange and DocTR export manifests are defined in
 [`shared-paths-and-export-manifest.md`](shared-paths-and-export-manifest.md).
+`LocalFsStorage` keeps resolved keys inside the store root with `is_relative_to`,
+rejects POSIX and Windows absolute or UNC keys, and returns `/`-separated keys
+from `list_prefix`. `InstalledApp` validates binary paths using the running OS's
+path rules, and `bootstrap_spa` falls back to ASCII output when stdout cannot
+encode its startup emoji.
+
 The public schema emitter provides the supported producer boundary for shared
 API and manifest models. Applications own their product-specific schemas. They
 also decide which shared paths they publish.
@@ -89,13 +109,25 @@ also decide which shared paths they publish.
   `pdomain_ops/suite/update.py`, `pdomain_ops/suite/update_routes.py`,
   `pdomain_ops/desktop.py`, `pdomain_ops/suite/desktop.py`,
   `pdomain_ops/suite/single_instance.py`, `pdomain_ops/suite/shared_paths.py`,
-  `pdomain_ops/schemas/emit.py`
+  `pdomain_ops/suite/storage.py`, `pdomain_ops/suite/bootstrap.py`,
+  `pdomain_ops/suite/types.py`, `pdomain_ops/suite/components.py`,
+  `pdomain_ops/suite/component_files.py`,
+  `pdomain_ops/suite/component_siblings.py`,
+  `pdomain_ops/suite/model_components.py`,
+  `pdomain_ops/suite/python_components.py`,
+  `pdomain_ops/suite/runtime_components.py`, `pdomain_ops/schemas/emit.py`
 - **Tests:** `tests/suite/test_device_routes.py`,
   `tests/suite/test_device_prefs.py`, `tests/suite/test_update_check.py`,
   `tests/suite/test_update_apply.py`, `tests/suite/test_update_routes.py`,
   `tests/test_desktop_run_windowed.py`, `tests/suite/test_desktop.py`,
   `tests/suite/test_single_instance.py`, `tests/suite/test_shared_paths.py`,
-  `tests/test_schemas_emit.py`
+  `tests/suite/test_storage.py`, `tests/suite/test_bootstrap.py`,
+  `tests/suite/test_types_installed_app.py`, `tests/suite/test_components.py`,
+  `tests/suite/test_component_files.py`,
+  `tests/suite/test_component_siblings.py`,
+  `tests/suite/test_model_components.py`,
+  `tests/suite/test_python_components.py`,
+  `tests/suite/test_runtime_components.py`, `tests/test_schemas_emit.py`
 - **Salvaged sources:**
   `_tbd/ocr-container-docs/specs/2026-06-04-pd-suite-desktop-shell-design.md`,
   `_tbd/ocr-container-docs/plans/2026-06-04-pd-suite-desktop-shell-plan.md`,
@@ -109,3 +141,6 @@ also decide which shared paths they publish.
   memory-query failures, zero free memory, and hardware-scan deduplication.
   Commits `9594e32`, `851d1dc`, and `e879976` implement and test these paths.
   The tests use stand-ins; this is not a real-GPU acceptance receipt.
+- **Component ownership and storage/Windows fixes verified:** 2026-12-15 by
+  source inspection and `just ci` covering commits `eb060f2`, `d7a2932`,
+  `d000014`, `67f52b1`, `59f5164`, and `cf150b0`.

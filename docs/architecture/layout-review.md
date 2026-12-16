@@ -2,7 +2,7 @@
 Status: built
 Owner: CT
 Created: 2026-11-12
-Last verified: 2026-11-12
+Last verified: 2026-12-15
 Kind: architecture
 ---
 
@@ -195,3 +195,4 @@ Safe local mappings can remain on an ambiguous or exhausted page.
 - **Tests:** The 2026-11-08 counts in the section above. This documentation pass did not rerun them.
 - **Artifacts:** Proof receipts moved from `/tmp/pdomain-p3-f2-20261108` to `/mnt/work/projects/pdomain/.artifacts/tmp-archive-20261110/pdomain-p3-f2-20261108/`.
 - **Verified:** 2026-11-12 by `git merge-base --is-ancestor` for `94e4eef`, `1bd8261`, `4e30fd6`, `f3d73fd`, `2d35bef`, `bbd0435`, `a96cff907`, `bc7ed72`, `5c5b835`, and `adb148d`, plus the contracts tag `v0.3.0^{commit}`.
+- **Re-verified:** 2026-12-15 against `scripts/real_pgdp_review_proof.py`, `scripts/fixtures/real-pgdp-review-cases.tsv`, and `tests/scripts/test_real_pgdp_review_proof.py` via `just ci`. Sibling masters and the live proof were not rerun on this host.

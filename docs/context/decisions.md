@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-07-13
-Last verified: 2026-11-12
+Last verified: 2026-12-15
 Kind: context
 ---
 
@@ -667,3 +667,11 @@ entry distinguishes current repository evidence from historical claims.
 - **Evidence:** `pdomain_ops/gpu/device_probe.py`, `pdomain_ops/gpu/doctr_batch.py`, their focused tests, and the contracts/book-tools source revisions cited in [the package boundary](../architecture/book-contracts-boundary.md). The baseline `just ci` at `810eeb7` passed 504 tests and skipped one because Modal was absent; build and strict docgraph passed. The three local-only predecessors are `64f9bec` (dependency/lock refresh), `3dee638` (pilot for `just`), and `810eeb7` (shim removal).
 - **Tool limitation:** The optional `docgraph_doc_retirer_plan` failed with `path component is a symlink: CLAUDE.md`. The coordinator ruling identified the unrelated canonical compatibility link as the engine limitation. The doc-retirer skill's direct procedure was used instead: evidence, metadata and recorded spec review, link-impact checks, replacement architecture, tombstones, context curation, and strict checks. The symlink and tool safety rules were preserved; the planner did not succeed.
 - **Remaining work:** Full-GPU acceptance, dep-refresh disposition, extraction Task 2, and the roadmap's deferred bets remain open. Publication is staged separately; this migration does not tag, push, publish, restart services or upgrade dependencies.
+
+### 2026-12-15 — Align build recipes, Sprawl hygiene, and indexed docs with Agent Practice standards
+
+- **Context:** A scheduled Agent Practice standards pass checked `just ci`, `agent-practice-docs check --strict`, and `agent-practice-sprawl check --no-update --strict`. The repo had 26 stale-date warnings from November 2026, a missing `_wait-cpu` recipe and worktree `.env.just` hook, an older `scripts/clean-build-scratch`, and a Sprawl hygiene failure (`pytest has no timeout`).
+- **Decision:** Add `pytest-timeout>=2.4` with `timeout = 120` in `pyproject.toml` (and lock it in `uv.lock`). Add `_wait-cpu` to `justfile` on `ci`, `check`, `typecheck`, and `test`; add `scripts/copy-build-scratch-env` and `just install-worktree-hook`; sync `scripts/clean-build-scratch` with the upstream macOS descriptor check; clean `.coverage*` in `just clean`. Refresh verified local docs and `docs/architecture/suite-services.md` (adding shared OCR component ownership and storage/Windows fixes). Leave `agent-practice-sprawl.toml` limits and charters unchanged, keep the historical extraction plan untouched so Sprawl `plan-lint` stays clean, and retain the Nov 11 cross-repo overnight handoff and `CODEX.md` stub pending owner disposition.
+- **Rationale:** Fixing the pytest timeout clears the Sprawl hygiene failure without weakening limits. Splitting `pdomain_ops.suite` (2,589 lines) and `scripts` (2,523 lines) below the 2,500-line hard limit, filling six empty `owns` charters, and retiring cross-repo handoffs or tracked stubs require division-lead or owner decisions outside a standards-hygiene pass.
+- **Evidence:** Local source inspection, `uv lock` + `just ci`, `agent-practice-docs check --strict`, and `agent-practice-sprawl check --no-update --strict` on 2026-12-15. Sibling repositories and live GitHub/GPU state were not checked from this offload host.
+- **Remaining work:** Module splits for `pdomain_ops.suite` and `scripts`, module `owns` charters, optional removal of the legacy `CODEX.md` stub, full-GPU acceptance, dep-refresh disposition, extraction Task 2, and sibling overnight branch review.

@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-05-31
-Last verified: 2026-11-07
+Last verified: 2026-12-15
 Kind: usage
 ---
 
@@ -60,9 +60,11 @@ fails, the caller must probe again, update the registry, and retry startup.
 A second probe still cannot reserve the port.
 
 `bootstrap_spa(preferred=..., caller_package=...)` combines port selection,
-best-effort registration, and startup URL output. It returns the selected
-port for the caller to bind. It logs registration failures and continues;
-direct `register_self` calls in the snippet above propagate those failures.
+best-effort registration, and startup URL output (falling back to plain ASCII
+when stdout cannot encode the startup emoji, such as Windows `cp1252`). It
+returns the selected port for the caller to bind. It logs registration failures
+and continues; direct `register_self` calls in the snippet above propagate
+those failures.
 
 ## Notes for stage-2 SPA consumers
 
@@ -86,6 +88,7 @@ When adopting this pattern in `pdomain-ocr-simple-gui`,
   `pdomain_ops/suite/__init__.py`.
 - **Tests:** `tests/suite/test_ports.py`,
   `tests/suite/test_register_self.py`, `tests/suite/test_bootstrap.py`.
-- **Verified:** 2026-11-07 by reading the helper implementations and tests for
-  occupied ports, exhausted attempts, registry port overrides, and nonfatal
-  registration failures. This does not establish adoption in every sibling SPA.
+- **Verified:** 2026-12-15 by reading the helper implementations and running
+  `just ci` (covering occupied ports, exhausted attempts, registry port
+  overrides, nonfatal registration failures, and Windows emoji fallback). This
+  does not establish adoption in every sibling SPA.

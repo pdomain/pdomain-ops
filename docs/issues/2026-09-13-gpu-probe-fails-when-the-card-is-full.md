@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-09-13
-Last verified: 2026-11-12
+Last verified: 2026-12-15
 Kind: issue
 ---
 
@@ -13,7 +13,7 @@ Kind: issue
 - **Kind:** issue
 - **Status:** active
 - **Owner:** CT
-- **Last verified:** 2026-11-12
+- **Last verified:** 2026-12-15
 - **Resolution:** Open. The probe fix is committed; acceptance criterion 4 is unverified.
 - **Severity:** High. Mounted local device routes return a 500 when the CUDA probe raises during memory queries.
 - **Read when:** a test fails with a CUDA out-of-memory error, the device route returns 500, or you are deciding what can be verified without a free GPU.
@@ -44,7 +44,8 @@ made these changes:
   `nvidia-smi`, `/proc` and `lspci`, and `list_devices` ran one more.
 
 Criteria 1 to 3 are met. `tests/gpu/test_device_probe.py` simulates each failure
-with a fake `torch` module, so no card was used. Criterion 4 is not verified: the
+with a fake `torch` module, so no card was used (re-verified on 2026-12-15 via
+`just ci`). Criterion 4 is not verified: the
 three `pdomain-ocr-simple-gui` tests were not run, because they live in another
 repository, need this fix in the `pdomain-ops` version that repository installs,
 and need a saturated GPU. This issue stays open until they pass.

@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-07-13
-Last verified: 2026-11-13
+Last verified: 2026-12-15
 Kind: context
 ---
 
@@ -22,7 +22,7 @@ The September 2026 suite schedule is retired.
 
 - **Kind:** context
 - **Status:** active
-- **Last verified:** 2026-11-13
+- **Last verified:** 2026-12-15
 - **Read when:** choosing the next suite task, or deciding which repository should own it.
 - **Search terms:** roadmap, intent, separate repository, deferred work, owner decision.
 
@@ -31,6 +31,10 @@ Checked on 2026-11-12 from this repository's docs and from sibling `master` comm
 The 2026-11-13 migration rechecked ops code, retirement candidates and sibling
 dependency declarations. It did not rerun external-state checks, saturated-GPU
 acceptance or the historical layout proof.
+
+The 2026-12-15 standards pass rechecked local ops docs, build recipes, and test
+gates (`just ci`). It did not re-inspect sibling repositories, live GitHub
+state, or GPU hardware from this offload host.
 
 ## Build next in this repository
 

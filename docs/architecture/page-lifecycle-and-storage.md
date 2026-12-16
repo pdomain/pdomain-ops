@@ -2,7 +2,7 @@
 Status: built
 Owner: CT
 Created: 2026-07-13
-Last verified: 2026-11-07
+Last verified: 2026-12-15
 Kind: architecture
 ---
 
@@ -72,3 +72,5 @@ objects; it is not a distributed service.
 - **Verified:** 2026-11-07 by reading the current code and focused tests above,
   including SQLite restart, snapshot replay, extension isolation, shard routing,
   and the remote-store stub checks.
+- **Re-verified:** 2026-12-15 (`just ci`); no changes to page lifecycle or
+  storage modules since `1dbd77d`.

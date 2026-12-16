@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-05-19
-Last verified: 2026-11-07
+Last verified: 2026-12-15
 Kind: process
 ---
 
@@ -18,6 +18,12 @@ and schemas.emit. Imported by every `pdomain-*` SPA backend.
 
 | target | does |
 |---|---|
+| `just ci` / `just check` | run the full gate (setup, pre-commit, ruff, basedpyright, pytest, build, docs, Sprawl) |
+| `just test *args` | run pytest in parallel through build scratch; forwards pytest selectors |
+| `just docs` | run `agent-practice-docs check --strict --repo .` |
+| `just agent-practice-sprawl *ARGS` | compare code against the Agent Practice Sprawl baseline (`--no-update`) |
+| `just clean` | remove local build/test caches and finished build-scratch runs |
+| `just install-worktree-hook` | install the post-checkout hook that copies `.env.just` into new worktrees |
 | `just local-setup` | clone any missing sibling pdomain-* repos into the workspace |
 | `just local-dev` | switch to local-dev mode (editable `../pdomain-book-tools` + marker) |
 | `just local-check` | print local-dev mode + per-sibling resolution |
