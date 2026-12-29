@@ -2,16 +2,18 @@
 Status: active
 Owner: CT
 Created: 2026-05-19
-Last verified: 2026-12-15
+Last verified: 2026-12-29
 Kind: changelog
 ---
 
 # Changelog
 
-## [Unreleased]
-
 This changelog is selective; Git tags and history cover releases without a
 section below.
+
+## [Unreleased]
+
+## [0.12.9] - 2026-12-29
 
 ### Fixed
 
@@ -20,6 +22,8 @@ section below.
   prerelease and dev versions.
 - `/api/suite/update` mounted by `mount_routes()` checks the current package
   index instead of a retired address that returns 404.
+
+## [0.12.6] - 2026-11-14
 
 ### Changed
 
