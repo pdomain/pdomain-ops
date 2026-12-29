@@ -76,6 +76,12 @@ def test_parse_ignores_sdists_and_other_distributions() -> None:
     assert parse_index_versions(page, _NAME) == ["0.5.6"]
 
 
+def test_parse_skips_a_malformed_link_and_keeps_the_rest() -> None:
+    bad = '<a href="http://[bad/x.whl">x.whl</a><br>\n'
+
+    assert parse_index_versions(_page(bad, _wheel("0.5.7")), _NAME) == ["0.5.7"]
+
+
 def test_latest_is_the_highest_version_not_the_last_link() -> None:
     page = _page(_wheel("0.3.10"), _wheel("0.10.0"), _wheel("0.3.9"))
 

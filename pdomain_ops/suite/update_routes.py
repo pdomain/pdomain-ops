@@ -16,12 +16,8 @@ from pdomain_ops.suite.update import EditableInstallError, apply_upgrade, check_
 if TYPE_CHECKING:
     from fastapi import FastAPI
 
-#: Default index URL from the environment; falls back to the pdomain-index-pip URL.
-#: The fallback matches [[tool.uv.index]] url in pyproject.toml exactly.
-_DEFAULT_INDEX_URL = os.environ.get(
-    "PDOMAIN_INDEX_URL",
-    "https://pdomain.github.io/pdomain-index-pip/simple/",
-)
+#: Fallback index URL; matches [[tool.uv.index]] url in pyproject.toml exactly.
+_DEFAULT_INDEX_URL = "https://pdomain.github.io/pdomain-index-pip/simple/"
 
 
 class UpdateInfo(BaseModel):
@@ -38,7 +34,7 @@ def mount_update_routes(
     app: FastAPI,
     *,
     dist_name: str,
-    index_url: str = _DEFAULT_INDEX_URL,
+    index_url: str | None = None,
 ) -> None:
     """Mount update-check and apply routes onto *app*.
 
@@ -50,12 +46,18 @@ def mount_update_routes(
         Distribution name of the application, e.g. ``"pdomain-ocr-simple-gui"``.
     index_url:
         Base URL of the simple index to query for latest releases.
-        Defaults to the ``PDOMAIN_INDEX_URL`` env var or the canonical pdomain-index-pip.
+        Defaults to the ``PDOMAIN_INDEX_URL`` env var, read when mounting, or the
+        canonical pdomain-index-pip.
     """
+    resolved_url = (
+        index_url
+        if index_url is not None
+        else os.environ.get("PDOMAIN_INDEX_URL", _DEFAULT_INDEX_URL)
+    )
 
     @app.get("/api/suite/update", response_model=UpdateInfo)
     def get_update() -> UpdateInfo:
-        result = check_latest(dist_name=dist_name, index_url=index_url)
+        result = check_latest(dist_name=dist_name, index_url=resolved_url)
         return UpdateInfo(
             current=str(result["current"]),
             latest=str(result["latest"]),

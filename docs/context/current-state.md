@@ -28,6 +28,7 @@ These reports are still open in this repository.
 
 - The CUDA probe reports a failed memory query, or 0 MiB free, as unavailable (`9594e32`). The hardware scan runs once per listing (`851d1dc`, checked by `e879976`). Full-GPU acceptance tests are unrun. [The device probe raises instead of reporting when the GPU is full](../issues/2026-09-13-gpu-probe-fails-when-the-card-is-full.md)
 - Weekly dep-refresh auto-land is still open. A 2026-11-07 GitHub check found master unprotected and thirteen `dep-refresh/*` branches. It also found nine open PRs. Do not recreate the deleted workflows. Closing or replacing the issue needs an owner decision. [Weekly dep-refresh cannot auto-land in this repo](../issues/2026-08-08-dep-refresh-cannot-auto-land.md)
+- `POST /api/suite/update` asks for a restart even when the upgrade changed nothing. [The update route asks for a restart when the upgrade changed nothing](../issues/2026-12-29-update-post-reports-restart-when-nothing-changed.md)
 
 Book-contracts extraction still needs evidence for data rescue, digest compatibility of stored artifacts, and repository retirement.
 

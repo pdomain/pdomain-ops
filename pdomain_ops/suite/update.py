@@ -58,10 +58,10 @@ def parse_index_versions(html: str, dist_name: str) -> list[str]:
     wanted = canonicalize_name(dist_name)
     versions: list[str] = []
     for href in collector.hrefs:
-        filename = unquote(urlsplit(href).path.rsplit("/", 1)[-1])
-        if not filename.endswith(".whl"):
-            continue
         try:
+            filename = unquote(urlsplit(href).path.rsplit("/", 1)[-1])
+            if not filename.endswith(".whl"):
+                continue
             name, version, _build, _tags = parse_wheel_filename(filename)
         except ValueError:
             continue
