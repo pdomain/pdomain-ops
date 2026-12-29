@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-09-13
-Last verified: 2026-12-15
+Last verified: 2026-12-29
 Kind: issue
 ---
 
@@ -13,7 +13,7 @@ Kind: issue
 - **Kind:** issue
 - **Status:** active
 - **Owner:** CT
-- **Last verified:** 2026-12-15
+- **Last verified:** 2026-12-29
 - **Resolution:** Open. The probe fix is committed; acceptance criterion 4 is unverified.
 - **Severity:** High. Mounted local device routes return a 500 when the CUDA probe raises during memory queries.
 - **Read when:** a test fails with a CUDA out-of-memory error, the device route returns 500, or you are deciding what can be verified without a free GPU.
@@ -115,7 +115,7 @@ None. The fix is contained in one function, and `DeviceInfoEntry` already carrie
 
 ## Next steps
 
-1. Once `pdomain-ocr-simple-gui` installs a `pdomain-ops` version with this fix, re-run its three tests on a saturated GPU.
+1. Re-run the three `pdomain-ocr-simple-gui` tests on a saturated GPU. Its lockfile has pinned `pdomain-ops` 0.12.9 since 2026-12-29, and the fix shipped in v0.12.1, so nothing else blocks this.
 2. Optional: decide whether a card with little free memory should also be reported unavailable. The fix applies only the case this report calls clear, 0 MiB free. The batch-size code sets no minimum: `pick_doctr_batch_sizes` still uses a detection batch of 1 when free memory is below one page's estimate.
 
 ## Resolution

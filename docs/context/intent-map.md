@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-07-13
-Last verified: 2026-12-15
+Last verified: 2026-12-29
 Kind: context
 ---
 
@@ -22,7 +22,7 @@ The September 2026 suite schedule is retired.
 
 - **Kind:** context
 - **Status:** active
-- **Last verified:** 2026-12-15
+- **Last verified:** 2026-12-29
 - **Read when:** choosing the next suite task, or deciding which repository should own it.
 - **Search terms:** roadmap, intent, separate repository, deferred work, owner decision.
 
@@ -32,13 +32,20 @@ The 2026-11-13 migration rechecked ops code, retirement candidates and sibling
 dependency declarations. It did not rerun external-state checks, saturated-GPU
 acceptance or the historical layout proof.
 
+The 2026-12-29 docs pass checked the merge state of the November overnight
+branches, the GUI's `pdomain-ops` pin, and the public index. It did not rerun
+tests or query live GitHub state.
+
 The 2026-12-15 standards pass rechecked local ops docs, build recipes, and test
 gates (`just ci`). It did not re-inspect sibling repositories, live GitHub
 state, or GPU hardware from this offload host.
 
 ## Build next in this repository
 
-- **Finish GPU-probe acceptance.** A failed CUDA memory query, or a device with 0 MiB free, is reported unavailable (`9594e32`). The hardware scan runs once per device listing (`851d1dc`, checked by `e879976`). The issue stays open until three `pdomain-ocr-simple-gui` tests pass on a full GPU. Those tests were not run. Whether a card with some free memory, but not much, counts as unavailable is still an owner question. [Issue](../issues/2026-09-13-gpu-probe-fails-when-the-card-is-full.md).
+- **Fix port selection.** An environment variable beats an explicit `--port`, and the probe does not hold the port it returns. The OCR GUI already has the fix to move here. [Issue](../issues/2026-12-29-explicit-port-loses-to-env-var-and-probe-does-not-hold-the-port.md).
+- **Report a restart only when the upgrade changed something.** `POST /api/suite/update` always answers `restart_required: true`. [Issue](../issues/2026-12-29-update-post-reports-restart-when-nothing-changed.md).
+- **Split the two oversized modules.** `pdomain_ops.suite` and `scripts` exceed the 2,500-line Sprawl limit. Counts are in [current state](current-state.md).
+- **Finish GPU-probe acceptance.** A failed CUDA memory query, or a device with 0 MiB free, is reported unavailable (`9594e32`). The hardware scan runs once per device listing (`851d1dc`, checked by `e879976`). The issue stays open until three `pdomain-ocr-simple-gui` tests pass on a full GPU. Those tests were not run. The GUI now installs v0.12.9, which has the fix, so they can run. Whether a card with some free memory, but not much, counts as unavailable is still an owner question. [Issue](../issues/2026-09-13-gpu-probe-fails-when-the-card-is-full.md).
 - **Decide whether to close dep-refresh.** Commit `7ff9c7d` on 2026-09-13 deleted the GitHub workflows. A 2026-11-07 GitHub API check found master unprotected and thirteen `dep-refresh/*` branches. It also found nine open PRs (85 through 93). It found `delete_branch_on_merge=false`. Do not recreate the deleted workflows. The owner chooses close-as-abandoned or a new design. [Issue](../issues/2026-08-08-dep-refresh-cannot-auto-land.md).
 - **Keep the PGDP proof harness with the labeler control client.** The harness is `scripts/real_pgdp_review_proof.py`. It is maintenance of the [layout review](../architecture/layout-review.md) path, not a new product.
 
@@ -47,8 +54,8 @@ state, or GPU hardware from this offload host.
 - **Labeler: production proposal wiring and the partial pages.** On 2026-11-07, region review client code existed in `frontend/src/components/right-panel/RegionDetail.tsx` and `frontend/src/hooks/useRegionMutations.ts`. Geometry proposal code existed under `core/regions/`. The handler still fell back to `null_region_detector` when no detector was supplied. That check did not prove every deployed app wires a detector. Every proved page's composed alignment is still ambiguous, changed, or exhausted. See [layout review](../architecture/layout-review.md). Owner: `pdomain-ocr-labeler-spa`.
 - **Source-data: accepted corpus quality, and the extraction residue.** Prove historical data rescue, digest compatibility of stored artifacts, and retirement of the `pd-` repositories. The package move and checked consumer repoints exist. [Extraction plan](../plans/2026-09-01-extract-book-contracts-and-retire-pd-repos.md). Owner: `pdomain-source-data` for stored artifacts, with this repository coordinating the retirement evidence.
 - **Training: a usable layout model and checkpoint.** On 2026-11-07 the runner read region exports, delegated training to a supplied model, and rejected a missing model. That does not prove a production model, a real checkpoint, or a large enough accepted corpus. The inspected training, labeler and source-data checkouts declared `pdomain-book-contracts>=0.3.1` on 2026-11-13; deployed versions were not checked. Owner: `pdomain-ocr-training`.
-- **Book-tools: layout fixes that already have no model dependency.** The 2026-11-11 overnight handoff left these open: the floated-caption bug on normalized pages, drop-cap Iteration C, sidenote-aware row blocks, and sidenote x-height projection. The September plan also recorded an x-height-spread figure of 43 to 67 percent with no evidence file. It said to recompute that figure before anything depends on it. Owner: `pdomain-book-tools`. [Handoff](../handoff/2026-11-11-125544-pdomain-overnight-branches-await-owner-review.md).
-- **Prep-for-PGDP: its own app.** Overnight branches from 2026-11-10 await owner review. The 2026-09-12 survey said the app could not finish a book. Do not treat that survey as the current state. Owner: `pdomain-prep-for-pgdp`.
+- **Book-tools: layout fixes that already have no model dependency.** These stay open because no fixture proves them: the floated-caption bug on normalized pages, drop-cap Iteration C, sidenote-aware row blocks, and sidenote x-height projection. The September plan also recorded an x-height-spread figure of 43 to 67 percent with no evidence file. It said to recompute that figure before anything depends on it. Owner: `pdomain-book-tools`.
+- **Prep-for-PGDP: its own app.** The overnight branches from 2026-11-10 are merged (`c16c5e1`, `06d9a5c` on its master). The 2026-09-12 survey said the app could not finish a book. Do not treat that survey as the current state. Owner: `pdomain-prep-for-pgdp`.
 - **Contracts: keep the package boundary with its owner.** The package and its tree live in `pdomain-book-contracts`. The implemented spec is preserved here as [Book contracts package boundary](../architecture/book-contracts-boundary.md). Moving its maintained description into the contracts repository remains that repository's work; this migration writes only ops docs. Do not grow contracts code inside `pdomain-ops`.
 - **Book-tools: legacy OCR matching shim.** The module-layout spec excluded `ocr/ground_truth_matching.py`, which is superseded by `matching/engine.py`. Its retirement remains separate work. The [package boundary](../architecture/book-contracts-boundary.md) preserves that limit; this docs migration changes no consumer code.
 
@@ -101,7 +108,7 @@ The [lint-deviation catalog](../process/lint-deviations.md) stays a maintenance 
 
 ## Needs owner decision
 
-- **Close or keep the dep-refresh issue.** Evidence is the open issue above. The file stays until the owner decides.
+- **Close or keep the dep-refresh issue.** Evidence is the open issue above. In November the same leftover weekly PRs numbered 29 across the suite. The file stays until the owner decides.
 - **Legacy bot workspaces, Codex persistence, phone access, and the GitHub label deletion.** Each is listed under [Not this repository](#not-this-repository). Each still needs the owner named there. None of them is a reason to add code to `pdomain-ops`.
 
 ## Legacy-unverified sweep

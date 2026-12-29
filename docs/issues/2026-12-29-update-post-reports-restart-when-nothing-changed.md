@@ -20,7 +20,7 @@ Level: I2
 - **Priority:** P2
 - **Area:** suite update routes
 - **Triage:** Accepted
-- **Affected version:** pdomain-ops 0.12.8
+- **Affected version:** pdomain-ops 0.12.8 and 0.12.9
 - **Parent:** None
 - **Children:** None
 - **Blocked by:** None

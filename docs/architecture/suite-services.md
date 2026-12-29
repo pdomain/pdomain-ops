@@ -2,7 +2,7 @@
 Status: built
 Owner: CT
 Created: 2026-07-13
-Last verified: 2026-12-15
+Last verified: 2026-12-29
 Kind: architecture
 ---
 
@@ -46,8 +46,11 @@ small amount of free memory should count as unavailable remains an owner questio
 ## Update boundary
 
 The update service exposes `GET` and `POST /api/suite/update`. `GET` compares
-the installed distribution with the configured pdomain index. `POST` runs the
-guarded upgrade and returns `restart_required`. The service rejects editable
+the installed distribution with the configured pdomain index and ignores
+prerelease and dev versions. `mount_update_routes` reads `PDOMAIN_INDEX_URL`
+when it mounts and otherwise uses the live index. `POST` runs the guarded
+upgrade and returns `restart_required`, today even when nothing changed
+([issue](../issues/2026-12-29-update-post-reports-restart-when-nothing-changed.md)). The service rejects editable
 installs with HTTP 409. Subprocess upgrade failures surface as HTTP 502. The
 caller owns the restart UX. It also owns update policy, such as notify,
 automatic, or manual updates.

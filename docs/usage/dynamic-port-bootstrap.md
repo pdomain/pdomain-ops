@@ -66,6 +66,10 @@ returns the selected port for the caller to bind. It logs registration failures
 and continues; direct `register_self` calls in the snippet above propagate
 those failures.
 
+When `port_env` is set, `bootstrap_spa` lets that variable beat `preferred`, even
+if `preferred` came from an explicit `--port`. That is a known bug, tracked with
+the bind race in [this issue](../issues/2026-12-29-explicit-port-loses-to-env-var-and-probe-does-not-hold-the-port.md).
+
 ## Notes for stage-2 SPA consumers
 
 When adopting this pattern in `pdomain-ocr-simple-gui`,

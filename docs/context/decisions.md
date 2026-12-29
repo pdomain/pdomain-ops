@@ -2,7 +2,7 @@
 Status: active
 Owner: CT
 Created: 2026-07-13
-Last verified: 2026-12-15
+Last verified: 2026-12-29
 Kind: context
 ---
 
@@ -657,13 +657,13 @@ entry distinguishes current repository evidence from historical claims.
 - Superseded by: [Batched OCR dispatch](../architecture/batched-ocr-dispatch.md), [shared suite services](../architecture/suite-services.md), the [PGDP review runbook](../runbooks/pgdp-api-review.md), and the [open GPU issue](../issues/2026-09-13-gpu-probe-fails-when-the-card-is-full.md).
 - Removal commit: the commit introducing this tombstone; use `git log --diff-filter=D -- <old-path>` for each path.
 - Rationale kept: Merge `36874b1` brought the cache lock (`04fa5db`), unavailable-device reporting (`9594e32`), once-per-listing hardware scan (`851d1dc`), and its strengthened test (`e879976`) onto master. The handoffs recorded 499 passing tests and one skip on the earlier branch, then 502 passing tests and one skip after the scan fix. Those were CPU-double checks, not a real-GPU proof. The runbook's deleted-worktree invocation now uses the current checkout. Old extraction-plan path references remain historical execution history.
-- Remaining work: Three simple-GUI tests must still pass on a saturated GPU. Whether a positive but small free-memory value means unavailable remains an owner decision. Neither retirement nor mocked tests closes that issue. The [overnight index](../handoff/2026-11-11-125544-pdomain-overnight-branches-await-owner-review.md) stays for unresolved sibling branches and owner choices.
+- Remaining work: Three simple-GUI tests must still pass on a saturated GPU. Whether a positive but small free-memory value means unavailable remains an owner decision. Neither retirement nor mocked tests closes that issue. The overnight index stayed then for unresolved sibling branches and owner choices; it was retired on 2026-12-29.
 
 ### 2026-11-13 — Verify the architecture migration and retain open work
 
 - **Context:** Six fresh read-only analyzers returned 31 per-document evidence records before serial edits in an isolated worktree based on `810eeb7`.
 - **Decision:** Promote the implemented contracts boundary, correct CUDA-probe and batch-return descriptions, and replace the runbook's deleted-worktree command. Keep the extraction plan partial and both issue resolutions open. Open issues retain active lifecycle status under the issue-index contract; the GPU fix's partial acceptance is expressed in its fix status and acceptance criteria.
-- **Rationale:** Shipped source behavior belongs in architecture. CPU-double tests do not establish saturated-GPU acceptance, a usable trained model, stored-data rescue or old-repository retirement. The remaining [overnight handoff](../handoff/2026-11-11-125544-pdomain-overnight-branches-await-owner-review.md) still carries sibling branches and owner choices, so it stays.
+- **Rationale:** Shipped source behavior belongs in architecture. CPU-double tests do not establish saturated-GPU acceptance, a usable trained model, stored-data rescue or old-repository retirement. The remaining overnight handoff still carried sibling branches and owner choices, so it stayed until 2026-12-29.
 - **Evidence:** `pdomain_ops/gpu/device_probe.py`, `pdomain_ops/gpu/doctr_batch.py`, their focused tests, and the contracts/book-tools source revisions cited in [the package boundary](../architecture/book-contracts-boundary.md). The baseline `just ci` at `810eeb7` passed 504 tests and skipped one because Modal was absent; build and strict docgraph passed. The three local-only predecessors are `64f9bec` (dependency/lock refresh), `3dee638` (pilot for `just`), and `810eeb7` (shim removal).
 - **Tool limitation:** The optional `docgraph_doc_retirer_plan` failed with `path component is a symlink: CLAUDE.md`. The coordinator ruling identified the unrelated canonical compatibility link as the engine limitation. The doc-retirer skill's direct procedure was used instead: evidence, metadata and recorded spec review, link-impact checks, replacement architecture, tombstones, context curation, and strict checks. The symlink and tool safety rules were preserved; the planner did not succeed.
 - **Remaining work:** Full-GPU acceptance, dep-refresh disposition, extraction Task 2, and the roadmap's deferred bets remain open. Publication is staged separately; this migration does not tag, push, publish, restart services or upgrade dependencies.
@@ -675,3 +675,12 @@ entry distinguishes current repository evidence from historical claims.
 - **Rationale:** Fixing the pytest timeout clears the Sprawl hygiene failure without weakening limits. Splitting `pdomain_ops.suite` (2,589 lines) and `scripts` (2,523 lines) below the 2,500-line hard limit, filling six empty `owns` charters, and retiring cross-repo handoffs or tracked stubs require division-lead or owner decisions outside a standards-hygiene pass.
 - **Evidence:** Local source inspection, `uv lock` + `just ci`, `agent-practice-docs check --strict`, and `agent-practice-sprawl check --no-update --strict` on 2026-12-15. Sibling repositories and live GitHub/GPU state were not checked from this offload host.
 - **Remaining work:** Module splits for `pdomain_ops.suite` and `scripts`, module `owns` charters, optional removal of the legacy `CODEX.md` stub, full-GPU acceptance, dep-refresh disposition, extraction Task 2, and sibling overnight branch review.
+
+### 2026-12-29 Retired: pdomain overnight branches await owner review
+
+- Old path: `docs/handoff/2026-11-11-125544-pdomain-overnight-branches-await-owner-review.md`
+- Outcome: implemented
+- Superseded by: [intent map](intent-map.md) and each repository's own docs
+- Removal commit: the commit introducing this tombstone; use `git log --diff-filter=D -- <old-path>`.
+- Rationale kept: Every code branch the index listed is on its repository's master. Merges: ops `36874b1`, UI `58f7b3b`, book-tools `c3b39bb` and `085becc`, contracts `175078d`, source-data `0860413`, index-pip `74bf046`, prep `c16c5e1` and `06d9a5c`, labeler `6115a1b8`, simple-GUI `a260538`. The CLI follow-ups are on its master through `4b50f8d`. The simple-GUI download branch held only a handoff, and its deferral is in that repository's intent map. Two working limits are worth keeping: ten agent sessions at once caused false test failures and three to five did not, and a long `TMPDIR` breaks tests that open Unix sockets, whose paths are capped at 107 bytes.
+- Remaining work: the saturated-GPU tests ([issue](../issues/2026-09-13-gpu-probe-fails-when-the-card-is-full.md)), the book-tools layout items and dep-refresh PRs ([intent map](intent-map.md)). The labeler keeps OQ-TYPO-1 and OQ-TYPO-2 in its `OPEN_QUESTIONS.md`, and the simple-GUI keeps the old viewer-cache decision in its intent map. The handoff also said to delete `.artifacts/tmp-archive-20261110/` and `.artifacts/night-20261110/` in the workspace root once the evidence is no longer needed. Both still exist, and the first holds the layout proof receipts that [layout review](../architecture/layout-review.md) cites.
