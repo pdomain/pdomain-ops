@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
-import re
 import subprocess
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from urllib.parse import unquote, urlsplit
 
+from packaging.utils import canonicalize_name, parse_wheel_filename
 from packaging.version import Version
+from typing_extensions import override
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -19,13 +22,24 @@ if TYPE_CHECKING:
 # ---------------------------------------------------------------------------
 
 
-def _normalise(dist_name: str) -> str:
-    """Normalise distribution name: replace - and _ with [_-] for regex."""
-    return re.sub(r"[-_]", r"[-_]", dist_name)
+class _LinkCollector(HTMLParser):
+    """Collect the ``href`` of every anchor in a simple-index page."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.hrefs: list[str] = []
+
+    @override
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "a":
+            self.hrefs.extend(value for key, value in attrs if key == "href" and value)
 
 
 def parse_index_versions(html: str, dist_name: str) -> list[str]:
-    """Extract ordered version strings from a PEP 503 simple-index HTML page.
+    """Extract wheel version strings from a PEP 503 simple-index HTML page.
+
+    Links may carry a ``#sha256=...`` fragment. Source distributions, wheels of
+    other distributions and malformed filenames are skipped.
 
     Parameters
     ----------
@@ -37,16 +51,23 @@ def parse_index_versions(html: str, dist_name: str) -> list[str]:
     Returns:
     -------
     list[str]
-        Version strings in document order (not sorted).
+        Version strings in document order (not sorted), including prereleases.
     """
-    # Wheel filename: <dist_name>-<version>-<pyver>-<abi>-<platform>.whl
-    # Distribution name normalisation: - and _ are interchangeable.
-    norm = _normalise(dist_name)
-    pattern = re.compile(
-        rf'href="[^"]*{norm}-([^-]+(?:\.[^-]+)*)-[^"]*\.whl"',
-        re.IGNORECASE,
-    )
-    return pattern.findall(html)
+    collector = _LinkCollector()
+    collector.feed(html)
+    wanted = canonicalize_name(dist_name)
+    versions: list[str] = []
+    for href in collector.hrefs:
+        filename = unquote(urlsplit(href).path.rsplit("/", 1)[-1])
+        if not filename.endswith(".whl"):
+            continue
+        try:
+            name, version, _build, _tags = parse_wheel_filename(filename)
+        except ValueError:
+            continue
+        if name == wanted:
+            versions.append(str(version))
+    return versions
 
 
 def compare_versions(*, current: str, latest: str) -> bool:
@@ -73,7 +94,10 @@ def check_latest(
     *,
     fetch: Callable[[str], Any] | None = None,
 ) -> dict[str, object]:
-    """Query the PEP 503 index for the latest release of *dist_name*.
+    """Query the PEP 503 index for the latest stable release of *dist_name*.
+
+    The highest version wins, whatever the link order. Prerelease and dev
+    versions are ignored.
 
     Parameters
     ----------
@@ -81,7 +105,7 @@ def check_latest(
         Distribution name, e.g. ``"pdomain-ocr-simple-gui"``.
     index_url:
         Base URL of the simple index, e.g.
-        ``"https://concavetrillion.github.io/pdomain-index-pip/simple"``.
+        ``"https://pdomain.github.io/pdomain-index-pip/simple"``.
     fetch:
         Injectable HTTP GET callable.  Defaults to ``httpx.get``.
         Must accept a URL string and return an object with ``.text`` and
@@ -126,9 +150,10 @@ def check_latest(
         resp = fetch(url)
         resp.raise_for_status()
         versions = parse_index_versions(resp.text, dist_name)
-        if not versions:
+        stable = [v for v in versions if not Version(v).is_prerelease]
+        if not stable:
             return _safe
-        latest = max(versions, key=Version)
+        latest = max(stable, key=Version)
         update_available = compare_versions(current=current, latest=latest)
     except Exception:  # noqa: BLE001  # update checks fail closed on registry or version errors
         return _safe

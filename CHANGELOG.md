@@ -10,8 +10,16 @@ Kind: changelog
 
 ## [Unreleased]
 
-No unreleased runtime changes are recorded here. This changelog is selective;
-Git tags and history cover releases without a section below.
+This changelog is selective; Git tags and history cover releases without a
+section below.
+
+### Fixed
+
+- The update check reads index links that carry a `#sha256=` fragment, so it
+  no longer reports that the latest release cannot be confirmed. It now ignores
+  prerelease and dev versions.
+- `/api/suite/update` mounted by `mount_routes()` checks the current package
+  index instead of a retired address that returns 404.
 
 ### Changed
 

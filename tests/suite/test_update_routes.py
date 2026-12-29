@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from pdomain_ops.suite.routes import mount_routes
 from pdomain_ops.suite.update import EditableInstallError
 from pdomain_ops.suite.update_routes import mount_update_routes
 
@@ -78,3 +79,18 @@ def test_post_update_returns_502_on_upgrade_failure(monkeypatch: pytest.MonkeyPa
     r = TestClient(app).post("/api/suite/update")
     assert r.status_code == 502
     assert "upgrade failed" in r.json()["detail"]
+
+
+def test_mount_routes_checks_the_canonical_index(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The suite mount must not override the index with a retired address."""
+    seen: list[str] = []
+
+    def fake_check(*, dist_name: str, index_url: str) -> dict[str, object]:
+        seen.append(index_url)
+        return {"current": dist_name, "latest": dist_name, "update_available": False}
+
+    monkeypatch.setattr("pdomain_ops.suite.update_routes.check_latest", fake_check)
+    app = FastAPI()
+    mount_routes(app)
+    assert TestClient(app).get("/api/suite/update").status_code == 200
+    assert seen == ["https://pdomain.github.io/pdomain-index-pip/simple/"]
