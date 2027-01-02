@@ -3,17 +3,14 @@
 from __future__ import annotations
 
 import subprocess
-from typing import TYPE_CHECKING
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from pdomain_ops.suite.routes import mount_routes
 from pdomain_ops.suite.update import EditableInstallError
 from pdomain_ops.suite.update_routes import mount_update_routes
-
-if TYPE_CHECKING:
-    import pytest
 
 
 def test_get_update(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -110,3 +107,24 @@ def test_mount_routes_reads_the_index_variable_when_mounting(
     monkeypatch.setenv("PDOMAIN_INDEX_URL", "https://mirror.invalid/simple/")
 
     assert _index_used_by_mount_routes(monkeypatch) == ["https://mirror.invalid/simple/"]
+
+
+@pytest.mark.parametrize(
+    ("versions", "expected_restart"),
+    [(["0.9.0", "0.9.0"], False), (["0.9.0", "0.10.0"], True)],
+)
+def test_post_update_restart_required_reflects_version_change(
+    monkeypatch: pytest.MonkeyPatch, tmp_path, versions: list[str], expected_restart: bool
+) -> None:
+    it = iter(versions)
+    monkeypatch.setattr("pdomain_ops.suite.update.is_editable_install", lambda dist: False)
+    monkeypatch.setattr("pdomain_ops.suite.update.installed_version", lambda dist: next(it))
+    monkeypatch.setattr(
+        "pdomain_ops.suite.update._rollback_path", lambda dist: tmp_path / "rb.json"
+    )
+    monkeypatch.setattr("pdomain_ops.suite.update.subprocess.run", lambda cmd, **k: None)
+    app = FastAPI()
+    mount_update_routes(app, dist_name="pdomain-ocr-simple-gui", index_url="https://x")
+    r = TestClient(app).post("/api/suite/update")
+    assert r.status_code == 200
+    assert r.json() == {"restart_required": expected_restart}

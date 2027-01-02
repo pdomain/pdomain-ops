@@ -249,21 +249,17 @@ def apply_upgrade(
     dist_name: str,
     *,
     run: Callable[..., Any] | None = None,
-) -> None:
+) -> bool:
     """Run ``uv tool upgrade <dist_name>`` with safety guards.
 
-    Parameters
-    ----------
-    dist_name:
-        Distribution name, e.g. ``"pdomain-ocr-simple-gui"``.
-    run:
-        Injectable subprocess runner.  Defaults to ``subprocess.run``.
+    Returns ``True`` when the installed version of *dist_name* changed after the
+    upgrade, and ``False`` when nothing changed.
 
     Raises:
-    ------
-    EditableInstallError
-        When the distribution is detected as an editable / local-dev install.
+        EditableInstallError: When *dist_name* is an editable / local-dev install.
     """
+    import importlib
+
     if is_editable_install(dist_name):
         raise EditableInstallError(
             f"Refusing to upgrade editable/local-dev install of {dist_name!r}. "
@@ -283,3 +279,5 @@ def apply_upgrade(
 
     cmd = ["uv", "tool", "upgrade", dist_name]
     run(cmd, check=True)
+    importlib.invalidate_caches()
+    return installed_version(dist_name) != prev_version

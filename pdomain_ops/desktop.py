@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    import socket
     from collections.abc import Callable, Mapping
 
 # ---------------------------------------------------------------------------
@@ -137,16 +138,16 @@ def _should_override_qt_plugin_path(current: str | None) -> bool:
 # ---------------------------------------------------------------------------
 
 
-def _default_start_server(app_module: str, port: int) -> Callable[[], None]:
+def _default_start_server(
+    app_module: str,
+    port: int,
+    *,
+    sock: socket.socket | None = None,
+) -> Callable[[], None]:
     """Start a uvicorn server for *app_module* on a daemon thread.
 
-    Args:
-        app_module: The ASGI app import string (e.g. ``"myapp.server:app"``).
-        port: The port to bind on ``127.0.0.1``.
-
-    Returns:
-        A zero-argument callable that signals the server to stop and joins
-        the thread with a 5-second timeout.
+    When *sock* is supplied, uvicorn serves directly on that pre-bound listening
+    socket and closes it on exit.
     """
     import uvicorn
 
@@ -157,11 +158,16 @@ def _default_start_server(app_module: str, port: int) -> Callable[[], None]:
         log_level="error",
     )
     server = uvicorn.Server(config)
+    sockets = [sock] if sock is not None else None
 
     def _run() -> None:
         import asyncio
 
-        asyncio.run(server.serve())
+        try:
+            asyncio.run(server.serve(sockets=sockets))
+        finally:
+            if sock is not None:
+                sock.close()
 
     t = threading.Thread(target=_run, daemon=True)
     t.start()
@@ -169,6 +175,8 @@ def _default_start_server(app_module: str, port: int) -> Callable[[], None]:
     def _stop() -> None:
         server.should_exit = True
         t.join(timeout=5.0)
+        if sock is not None:
+            sock.close()
 
     return _stop
 
@@ -506,12 +514,22 @@ def run_windowed(
         RuntimeError: If ``wait_healthy`` returns ``False`` (server did not
             start in time).
     """
+    held_sockets: list[socket.socket] = []
     if deps is None:
-        # Wire the default resolve_port seam to honour preferred_port.
-        # This is the only place preferred_port influences behaviour when
-        # using the default production seams.
+        from pdomain_ops.suite.ports import bind_listening_socket
+
+        def _resolve_and_hold() -> int:
+            sock = bind_listening_socket(preferred=preferred_port, host="127.0.0.1")
+            held_sockets.append(sock)
+            return int(sock.getsockname()[1])
+
+        def _start_on_held(app_module: str, port: int) -> Callable[[], None]:
+            sock = held_sockets.pop() if held_sockets else None
+            return _default_start_server(app_module, port, sock=sock)
+
         deps = ShellDeps(
-            resolve_port=lambda: _default_resolve_port(preferred=preferred_port),
+            start_server=_start_on_held,
+            resolve_port=_resolve_and_hold,
         )
 
     # 1. Single-instance check
@@ -520,12 +538,15 @@ def run_windowed(
         deps.focus_existing(live["port"])
         return
 
-    # 2. Port + lock
-    port = deps.resolve_port()
-    deps.acquire_instance(port)
-
-    # 3. Start server
-    stop_server = deps.start_server(app_module, port)
+    # 2. Port + lock, then start server (close any unhanded held socket on error)
+    try:
+        port = deps.resolve_port()
+        deps.acquire_instance(port)
+        stop_server = deps.start_server(app_module, port)
+    except BaseException:
+        while held_sockets:
+            held_sockets.pop().close()
+        raise
 
     try:
         # 4. Wait until healthy

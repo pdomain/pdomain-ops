@@ -364,3 +364,40 @@ def test_title_forwarded_to_open_window():
     )
     run_windowed("myapp:app", title="My Fancy App", deps=deps)
     assert received_title == ["My Fancy App"]
+
+
+def test_run_windowed_default_deps_holds_socket_for_server(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Default run_windowed binds and holds a listening socket until start_server takes it."""
+    seen_socks: list[socket.socket] = []
+
+    def _fake_start(app_module: str, port: int, *, sock: socket.socket | None = None):
+        assert sock is not None
+        assert int(sock.getsockname()[1]) == port
+        seen_socks.append(sock)
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as rival:
+            with pytest.raises(OSError):
+                rival.bind(("127.0.0.1", port))
+        return sock.close
+
+    def _patched_shell_deps(
+        *,
+        start_server: Callable[[str, int], Callable[[], None]],
+        resolve_port: Callable[[], int],
+    ) -> ShellDeps:
+        return ShellDeps(
+            start_server=start_server,
+            resolve_port=resolve_port,
+            existing_instance=lambda: None,
+            acquire_instance=lambda port: object(),
+            wait_healthy=lambda port, timeout: True,
+            run_tray=lambda on_quit: None,
+            stop_tray=lambda: None,
+            open_window=lambda url, title, ev: ev.set(),
+        )
+
+    monkeypatch.setattr("pdomain_ops.desktop._default_start_server", _fake_start)
+    monkeypatch.setattr("pdomain_ops.desktop.ShellDeps", _patched_shell_deps)
+
+    run_windowed("myapp:app", title="Held", preferred_port=0)
+    assert len(seen_socks) == 1
+    assert seen_socks[0].fileno() == -1

@@ -1,114 +1,69 @@
-"""bootstrap_spa() — high-level SPA startup helper.
-
-Every pdomain-* SPA can collapse its entry-point boilerplate to::
-
-    from pdomain_ops.suite import bootstrap_spa
-
-    def main() -> None:
-        port = bootstrap_spa(
-            preferred=8004,
-            caller_package="pdomain_ocr_simple_gui",
-        )
-        uvicorn.run(app, host="127.0.0.1", port=port)
-
-The helper:
-1. Resolves the starting port (env-var override or ``preferred``).
-2. Calls :func:`find_available_port` — propagates ``RuntimeError``
-   if no free port is found (100 consecutive ports unavailable is a
-   real infrastructure problem).
-3. Calls :func:`register_self` in a best-effort manner; failure is
-   logged as a warning and does **not** abort startup.
-4. Prints a startup URL line to stdout.
-5. Returns the bound port for the caller to pass to ``uvicorn.run``.
-"""
+"""SPA startup helpers: port resolution, held-socket binding, registry, URL output."""
 
 from __future__ import annotations
 
 import logging
 import os
+from typing import TYPE_CHECKING, NamedTuple
 
-from pdomain_ops.suite.ports import find_available_port
+from pdomain_ops.suite.ports import (
+    bind_listening_socket,
+    find_available_port,
+    is_valid_port,
+    url_host,
+)
 from pdomain_ops.suite.register_self import register_self
+
+if TYPE_CHECKING:
+    import socket
+    from collections.abc import Mapping
 
 logger = logging.getLogger(__name__)
 
 
-def bootstrap_spa(
+class BoundSpa(NamedTuple):
+    """Port and open listening socket returned by :func:`bootstrap_spa_socket`."""
+
+    port: int
+    sock: socket.socket
+
+
+def resolve_start_port(
     *,
     preferred: int,
-    caller_package: str,
+    explicit_port: int | None = None,
     port_env: str | None = None,
-    host: str = "127.0.0.1",
-    url_label: str | None = None,
+    env: Mapping[str, str] | None = None,
 ) -> int:
-    """Pick a free port, register the app with the suite registry, print
-    the URL, and return the bound port.
-
-    Resolution order for the chosen port:
-
-    1. If *port_env* is set **and** that env var is set to a valid int,
-       probe from that value.
-    2. Otherwise probe from *preferred*.
-
-    :func:`find_available_port` raises :class:`RuntimeError` when no
-    free port is found in the probe window — that error propagates
-    unchanged (100 consecutive ports unavailable is a real bug, not a
-    transient condition).
-
-    :func:`register_self` failure is non-fatal; the exception is caught,
-    a ``WARNING`` is emitted via the module logger, and startup continues.
-
-    Parameters
-    ----------
-    preferred:
-        Preferred port number; the first value probed when *port_env*
-        is not set (or the env var is absent / non-integer).
-    caller_package:
-        Python package name (underscored) of the calling SPA, e.g.
-        ``"pdomain_ocr_simple_gui"``.  Forwarded to
-        :func:`register_self` and used as the default URL label.
-    port_env:
-        Name of an environment variable whose integer value overrides
-        *preferred* as the starting probe point.  ``None`` disables
-        this mechanism.
-    host:
-        Interface address to bind.  Forwarded to
-        :func:`find_available_port` and used in the printed URL.
-        Defaults to ``"127.0.0.1"``.
-    url_label:
-        Human-readable name to print in the startup URL line.  Defaults
-        to *caller_package*.
-
-    Returns:
-    -------
-    int
-        The actual bound port (pass to ``uvicorn.run(..., port=port)``).
-
-    Raises:
-    ------
-    RuntimeError
-        When :func:`find_available_port` cannot find a free port in the
-        probe window.
-    """
-    # --- 1. Resolve starting port ---
-    start_port = preferred
+    """Resolve the first port to try: *explicit_port*, then *port_env*, then *preferred*."""
+    if explicit_port is not None:
+        return explicit_port
     if port_env is not None:
-        env_val = os.environ.get(port_env)
+        source = os.environ if env is None else env
+        env_val = source.get(port_env)
         if env_val is not None:
             try:
-                start_port = int(env_val)
+                parsed = int(env_val)
             except ValueError:
-                logger.warning(
-                    "Env var %s=%r is not a valid integer; falling back to preferred port %d.",
-                    port_env,
-                    env_val,
-                    preferred,
-                )
+                parsed = None
+            if parsed is not None and is_valid_port(parsed):
+                return parsed
+            logger.warning(
+                "Env var %s=%r is not a valid port (1-65535); falling back to preferred port %d.",
+                port_env,
+                env_val,
+                preferred,
+            )
+    return preferred
 
-    # --- 2. Find a free port (RuntimeError propagates) ---
-    port = find_available_port(preferred=start_port, host=host)
 
-    # --- 3. Register with suite registry (best-effort) ---
+def _register_and_announce(
+    port: int,
+    *,
+    caller_package: str,
+    host: str,
+    url_label: str | None,
+) -> None:
     try:
         register_self(_caller_package=caller_package, actual_port=port)
     except Exception as exc:  # noqa: BLE001  # startup continues when optional registry integration fails
@@ -118,16 +73,73 @@ def bootstrap_spa(
             exc,
         )
 
-    # --- 4. Print startup URL ---
     label = url_label if url_label is not None else caller_package
-    line = f"🚀 {label} at http://{host}:{port}/"
+    line = f"🚀 {label} at http://{url_host(host)}:{port}/"
     try:
         print(line)  # noqa: T201  # startup URL is intentional CLI output
     except UnicodeEncodeError:
-        # Windows Python writes cp1252 to a redirected stdout, which has no
-        # emoji; printing it raised and stopped the app before it served.
-        # Encoding fails before any bytes are written, so nothing is doubled.
+        # Windows cp1252 redirected stdout cannot encode the emoji; retry plain ASCII.
         print(line.removeprefix("🚀 "))  # noqa: T201  # startup URL is intentional CLI output
 
-    # --- 5. Return the bound port ---
+
+def bootstrap_spa(
+    *,
+    preferred: int,
+    caller_package: str,
+    port_env: str | None = None,
+    host: str = "127.0.0.1",
+    url_label: str | None = None,
+    explicit_port: int | None = None,
+) -> int:
+    """Pick a free port, register with the suite, print the URL, and return the port.
+
+    Resolution order: *explicit_port* (when not ``None``) beats *port_env*, which
+    beats *preferred*.
+    """
+    start_port = resolve_start_port(
+        preferred=preferred,
+        explicit_port=explicit_port,
+        port_env=port_env,
+    )
+    port = find_available_port(preferred=start_port, host=host)
+    _register_and_announce(
+        port,
+        caller_package=caller_package,
+        host=host,
+        url_label=url_label,
+    )
     return port
+
+
+def bootstrap_spa_socket(
+    *,
+    preferred: int,
+    caller_package: str,
+    port_env: str | None = None,
+    host: str = "127.0.0.1",
+    url_label: str | None = None,
+    explicit_port: int | None = None,
+) -> BoundSpa:
+    """Bind and hold a listening socket, register the port, print the URL, and return both.
+
+    The caller owns ``bound.sock`` and should pass ``sockets=[bound.sock]`` to
+    uvicorn, closing the socket on exit.
+    """
+    start_port = resolve_start_port(
+        preferred=preferred,
+        explicit_port=explicit_port,
+        port_env=port_env,
+    )
+    sock = bind_listening_socket(preferred=start_port, host=host)
+    try:
+        port = int(sock.getsockname()[1])
+        _register_and_announce(
+            port,
+            caller_package=caller_package,
+            host=host,
+            url_label=url_label,
+        )
+        return BoundSpa(port=port, sock=sock)
+    except BaseException:
+        sock.close()
+        raise

@@ -71,7 +71,7 @@ def mount_update_routes(
         from fastapi import HTTPException
 
         try:
-            apply_upgrade(dist_name)
+            changed = apply_upgrade(dist_name)
         except EditableInstallError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         except subprocess.CalledProcessError as exc:
@@ -79,4 +79,4 @@ def mount_update_routes(
                 status_code=502,
                 detail=f"upgrade failed: {exc}",
             ) from exc
-        return {"restart_required": True}
+        return {"restart_required": bool(changed)}

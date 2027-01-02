@@ -1,7 +1,12 @@
 """Suite plumbing: registry, prefs, launcher, auth, storage, routes."""
 
-from pdomain_ops.suite.bootstrap import bootstrap_spa
-from pdomain_ops.suite.ports import find_available_port
+from pdomain_ops.suite.bootstrap import (
+    BoundSpa,
+    bootstrap_spa,
+    bootstrap_spa_socket,
+    resolve_start_port,
+)
+from pdomain_ops.suite.ports import bind_listening_socket, find_available_port
 from pdomain_ops.suite.prefs import (
     DEFAULT_LOCK_TIMEOUT,
     LocalFilePrefs,
@@ -25,6 +30,7 @@ from pdomain_ops.suite.types import (
 
 __all__ = [
     "DEFAULT_LOCK_TIMEOUT",
+    "BoundSpa",
     "CommonUIPrefs",
     "InstalledApp",
     "LayerColors",
@@ -35,9 +41,12 @@ __all__ = [
     "SuiteAdapters",
     "SuiteApp",
     "UIPrefs",
+    "bind_listening_socket",
     "bootstrap_spa",
+    "bootstrap_spa_socket",
     "find_available_port",
     "publish_shared_path",
     "register_self",
     "resolve_shared_path",
+    "resolve_start_port",
 ]

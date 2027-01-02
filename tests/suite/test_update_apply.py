@@ -53,3 +53,22 @@ def test_apply_upgrade_propagates_called_process_error(
 
     with pytest.raises(subprocess.CalledProcessError):
         apply_upgrade("pdomain-ocr-simple-gui", run=failing_run)
+
+
+@pytest.mark.parametrize(
+    ("versions", "expected"),
+    [(["0.9.0", "0.9.0"], False), (["0.9.0", "0.10.0"], True)],
+)
+def test_apply_upgrade_reports_whether_version_changed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path, versions: list[str], expected: bool
+) -> None:
+    it = iter(versions)
+    invalidated: list[bool] = []
+    monkeypatch.setattr("pdomain_ops.suite.update.is_editable_install", lambda dist: False)
+    monkeypatch.setattr("pdomain_ops.suite.update.installed_version", lambda dist: next(it))
+    monkeypatch.setattr(
+        "pdomain_ops.suite.update._rollback_path", lambda dist: tmp_path / "rb.json"
+    )
+    monkeypatch.setattr("importlib.invalidate_caches", lambda: invalidated.append(True))
+    assert apply_upgrade("pdomain-ocr-simple-gui", run=lambda cmd, **k: None) is expected
+    assert invalidated == [True]
