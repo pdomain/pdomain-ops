@@ -13,7 +13,7 @@ readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = [
-    "eventsourcing>=9.5,<10",
+    "eventsourcing>=9.5",
     "fastapi>=0.141",
     "filelock>=3.32",
     "httpx>=0.28",
