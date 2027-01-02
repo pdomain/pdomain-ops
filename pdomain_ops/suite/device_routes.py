@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import re
 from typing import TYPE_CHECKING
 
 from fastapi import FastAPI, HTTPException
@@ -14,6 +15,20 @@ from pdomain_ops.suite.device_prefs import clear_device_preference, resolve_effe
 
 if TYPE_CHECKING:
     from pdomain_ops.suite.prefs import PrefsAdapter
+
+_VALID_DEVICE_RE = re.compile(r"\A(?:|auto|cpu|local|mps|cuda(?::[0-9]+)?)\Z")
+
+
+def _validate_device_id(device: str) -> None:
+    """Reject lone surrogates and unsupported compute-device identifiers."""
+    if _VALID_DEVICE_RE.fullmatch(device) is None:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "Invalid device id: expected '', 'auto', 'cpu', 'local', 'mps', "
+                "'cuda', or 'cuda:<index>'."
+            ),
+        )
 
 
 def _device_to_dict(d: DeviceInfoEntry) -> dict[str, object]:
@@ -75,7 +90,8 @@ def mount_device_routes(
     @app.put("/api/suite/device", response_model=DeviceInfo)
     def put_device(body: DevicePutBody) -> DeviceInfo:
         """Persist the compute-device preference and return the updated state."""
-        if body.device == "":
+        _validate_device_id(body.device)
+        if body.device in ("", "auto"):
             try:
                 clear_device_preference(prefs, app_id, scope=body.scope)
             except ValueError as exc:

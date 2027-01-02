@@ -1,3 +1,4 @@
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -129,3 +130,60 @@ def test_get_device_translates_auto_local_to_cuda_id(monkeypatch, local_prefs):
 
     assert body["current"] == "cuda:0"
     assert body["current"] in {d["id"] for d in body["available"]}
+
+
+@pytest.mark.parametrize("scope", ["app", "suite"])
+def test_put_device_rejects_lone_surrogate_without_500(monkeypatch, local_prefs, scope):
+    monkeypatch.setattr(
+        "pdomain_ops.suite.device_routes.list_devices",
+        lambda: [DeviceInfoEntry(id="cpu", label="CPU")],
+    )
+    app = FastAPI()
+    mount_device_routes(app, prefs=local_prefs, app_id="app1", mode="local")
+    c = TestClient(app, raise_server_exceptions=False)
+
+    raw_json = f'{{"scope":"{scope}","device":"bad\\ud800surrogate"}}'
+    r = c.put("/api/suite/device", content=raw_json, headers={"content-type": "application/json"})
+
+    assert r.status_code == 422
+    assert "device" in str(r.json()["detail"]).lower()
+    assert local_prefs.read().apps == {}
+    assert local_prefs.read().common.compute_device_default is None
+
+
+@pytest.mark.parametrize(
+    "bad_device",
+    ["bogus:99", "cuda:", "cuda:-1", "cuda:abc", "cpu\n", "cpu ", "nvidia:0"],
+)
+def test_put_device_rejects_invalid_device_id(monkeypatch, local_prefs, bad_device):
+    c = _client(monkeypatch, local_prefs)
+
+    r = c.put("/api/suite/device", json={"scope": "app", "device": bad_device})
+
+    assert r.status_code == 422
+    assert "device" in str(r.json()["detail"]).lower()
+    assert local_prefs.read().apps == {}
+
+
+@pytest.mark.parametrize(
+    "valid_device",
+    ["cpu", "local", "mps", "cuda", "cuda:0", "cuda:1"],
+)
+def test_put_device_accepts_valid_device_values(monkeypatch, local_prefs, valid_device):
+    c = _client(monkeypatch, local_prefs)
+
+    r = c.put("/api/suite/device", json={"scope": "app", "device": valid_device})
+
+    assert r.status_code == 200
+    assert local_prefs.read().apps.get("app1", {}).get("compute_device") == valid_device
+
+
+def test_put_device_auto_clears_override_to_auto(monkeypatch, local_prefs):
+    c = _client(monkeypatch, local_prefs)
+    assert c.put("/api/suite/device", json={"scope": "app", "device": "cpu"}).status_code == 200
+
+    r = c.put("/api/suite/device", json={"scope": "app", "device": "auto"})
+
+    assert r.status_code == 200
+    assert r.json()["effective_source"] == "auto"
+    assert "compute_device" not in local_prefs.read().apps.get("app1", {})
