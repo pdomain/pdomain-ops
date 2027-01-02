@@ -14,7 +14,8 @@ async def test_construct_with_empty_registry():
 
 
 @pytest.mark.asyncio
-async def test_run_stage_unknown_id_raises():
+async def test_run_stage_unknown_id_raises(monkeypatch):
+    monkeypatch.setenv("PDOMAIN_GPU_BACKEND", "cpu")
     dispatcher = LocalStageDispatcher(registry={})
     with pytest.raises(UnknownStageError) as exc_info:
         await dispatcher.run_stage("missing", "page-1")

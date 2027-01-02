@@ -111,7 +111,7 @@ def test_publish_raises_lock_timeout_when_lock_held(tmp_path, monkeypatch):
     try:
         _result, exc = _run_bounded(
             lambda: publish_shared_path(
-                "doctr-export-root", tmp_path / "exports", app="labeler", lock_timeout=0.3
+                "doctr-export-root", tmp_path / "exports", app="labeler", lock_timeout=0.05
             )
         )
         assert isinstance(exc, SharedPathsLockTimeout), (
@@ -136,7 +136,7 @@ def test_resolve_raises_lock_timeout_when_lock_held(tmp_path, monkeypatch):
 
     try:
         _result, exc = _run_bounded(
-            lambda: resolve_shared_path("doctr-export-root", lock_timeout=0.3)
+            lambda: resolve_shared_path("doctr-export-root", lock_timeout=0.05)
         )
         assert isinstance(exc, SharedPathsLockTimeout), (
             f"expected SharedPathsLockTimeout, got {exc!r}"

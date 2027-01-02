@@ -74,7 +74,7 @@ def _hold_lock(lock_path: str, held: threading.Event, release: threading.Event) 
 
 def test_read_raises_lock_timeout_when_lock_held(tmp_path):
     prefs_file = tmp_path / "ui-prefs.json"
-    prefs = LocalFilePrefs(root=prefs_file, lock_timeout=0.5)
+    prefs = LocalFilePrefs(root=prefs_file, lock_timeout=0.05)
 
     held = threading.Event()
     release = threading.Event()
@@ -94,7 +94,7 @@ def test_read_raises_lock_timeout_when_lock_held(tmp_path):
 
 def test_write_common_raises_lock_timeout_when_lock_held(tmp_path):
     prefs_file = tmp_path / "ui-prefs.json"
-    prefs = LocalFilePrefs(root=prefs_file, lock_timeout=0.5)
+    prefs = LocalFilePrefs(root=prefs_file, lock_timeout=0.05)
 
     held = threading.Event()
     release = threading.Event()
@@ -114,7 +114,7 @@ def test_write_common_raises_lock_timeout_when_lock_held(tmp_path):
 
 def test_write_app_raises_lock_timeout_when_lock_held(tmp_path):
     prefs_file = tmp_path / "ui-prefs.json"
-    prefs = LocalFilePrefs(root=prefs_file, lock_timeout=0.5)
+    prefs = LocalFilePrefs(root=prefs_file, lock_timeout=0.05)
 
     held = threading.Event()
     release = threading.Event()

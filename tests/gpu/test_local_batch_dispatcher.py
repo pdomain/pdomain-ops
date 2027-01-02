@@ -29,6 +29,7 @@ async def test_local_run_ocr_batch_returns_page_dicts(monkeypatch: pytest.Monkey
     import pdomain_ops.gpu.default_stages as ds
 
     ds._predictor_cache.clear()
+    monkeypatch.setenv("PDOMAIN_GPU_BACKEND", "cpu")
 
     fake_det = Path("/fake/det.pt")
     fake_reco = Path("/fake/reco.pt")
@@ -85,6 +86,7 @@ async def test_local_run_ocr_batch_uses_book_tools_batched_ocr(
     import pdomain_ops.gpu.default_stages as ds
 
     ds._predictor_cache.clear()
+    monkeypatch.setenv("PDOMAIN_GPU_BACKEND", "cpu")
 
     fake_det = Path("/fake/det.pt")
     fake_reco = Path("/fake/reco.pt")

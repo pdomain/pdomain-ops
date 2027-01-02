@@ -7,6 +7,7 @@ from pdomain_ops.suite.device_routes import mount_device_routes
 
 
 def _client(monkeypatch, prefs, mode="local"):
+    monkeypatch.setenv("PDOMAIN_GPU_BACKEND", "cpu")
     monkeypatch.setattr(
         "pdomain_ops.suite.device_routes.list_devices",
         lambda: [DeviceInfoEntry(id="cpu", label="CPU")],
@@ -74,6 +75,7 @@ def test_put_device_suite_scope_clear_resets_suite_default(monkeypatch, local_pr
 
 
 def test_get_device_includes_cuda_docs_url_and_unavailable_hardware(monkeypatch, local_prefs):
+    monkeypatch.setenv("PDOMAIN_GPU_BACKEND", "cpu")
     app = FastAPI()
     mount_device_routes(app, prefs=local_prefs, app_id="app1", mode="local")
     monkeypatch.setattr(

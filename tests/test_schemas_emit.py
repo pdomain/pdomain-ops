@@ -3,6 +3,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+from pdomain_ops.schemas.emit import emit_schemas
+
 # Locate the repo root from this test file so the schemas-emit subprocess
 # runs from the correct cwd in any checkout. Previously hardcoded to
 # /workspaces/ocr-container/pdomain-ocr-ops, which only existed in the local
@@ -10,7 +14,9 @@ from pathlib import Path
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def _emit() -> dict:
+@pytest.fixture(scope="module")
+def emitted_schemas() -> dict:
+    """Invoke `python -m pdomain_ops.schemas` once per module and parse its JSON."""
     result = subprocess.run(
         [sys.executable, "-m", "pdomain_ops.schemas"],
         capture_output=True,
@@ -21,16 +27,15 @@ def _emit() -> dict:
     return json.loads(result.stdout)
 
 
-def test_emit_returns_top_level_dict():
-    data = _emit()
-    assert isinstance(data, dict)
-    assert len(data) > 0
+def test_emit_returns_top_level_dict(emitted_schemas: dict):
+    assert isinstance(emitted_schemas, dict)
+    assert len(emitted_schemas) > 0
+    assert emitted_schemas == emit_schemas()
 
 
-def test_emit_includes_suite_app():
-    data = _emit()
-    assert "SuiteApp" in data
-    schema = data["SuiteApp"]
+def test_emit_includes_suite_app(emitted_schemas: dict):
+    assert "SuiteApp" in emitted_schemas
+    schema = emitted_schemas["SuiteApp"]
     props = schema.get("properties", {})
     assert "app_id" in props
     assert "display_name" in props
@@ -39,45 +44,38 @@ def test_emit_includes_suite_app():
     assert "icon" in props
 
 
-def test_emit_includes_installed_app():
-    data = _emit()
-    assert "InstalledApp" in data
+def test_emit_includes_installed_app(emitted_schemas: dict):
+    assert "InstalledApp" in emitted_schemas
 
 
-def test_emit_includes_ui_prefs_and_common_ui_prefs():
-    data = _emit()
-    assert "UIPrefs" in data
-    assert "CommonUIPrefs" in data
+def test_emit_includes_ui_prefs_and_common_ui_prefs(emitted_schemas: dict):
+    assert "UIPrefs" in emitted_schemas
+    assert "CommonUIPrefs" in emitted_schemas
 
 
-def test_emit_includes_layer_colors():
-    data = _emit()
-    assert "LayerColors" in data
+def test_emit_includes_layer_colors(emitted_schemas: dict):
+    assert "LayerColors" in emitted_schemas
 
 
-def test_emit_includes_stage_result():
-    data = _emit()
-    assert "StageResult" in data
+def test_emit_includes_stage_result(emitted_schemas: dict):
+    assert "StageResult" in emitted_schemas
 
 
-def test_emit_includes_job_status_job_event_job_spec():
-    data = _emit()
-    assert "JobStatus" in data
-    assert "JobEvent" in data
-    assert "JobSpec" in data
+def test_emit_includes_job_status_job_event_job_spec(emitted_schemas: dict):
+    assert "JobStatus" in emitted_schemas
+    assert "JobEvent" in emitted_schemas
+    assert "JobSpec" in emitted_schemas
 
 
-def test_emit_includes_launch_result_discriminated_union():
-    data = _emit()
-    assert "LaunchResult" in data
-    schema = data["LaunchResult"]
+def test_emit_includes_launch_result_discriminated_union(emitted_schemas: dict):
+    assert "LaunchResult" in emitted_schemas
+    schema = emitted_schemas["LaunchResult"]
     # Should use oneOf or anyOf with discriminator
     assert "oneOf" in schema or "anyOf" in schema
 
 
-def test_emit_stage_result_device_field_is_string():
-    data = _emit()
-    schema = data["StageResult"]
+def test_emit_stage_result_device_field_is_string(emitted_schemas: dict):
+    schema = emitted_schemas["StageResult"]
     # device is now a plain str (supports "local" | "mps" | "cpu" | "cuda:N" | "modal" | "shared_container")
     props = schema.get("properties", {})
     device_schema = props.get("device", {})
@@ -86,12 +84,11 @@ def test_emit_stage_result_device_field_is_string():
     )
 
 
-def test_emit_includes_doctr_export_models():
-    data = _emit()
-    assert "DoctrExportManifest" in data
-    assert "DoctrExportProject" in data
-    assert "DoctrExportTaskStats" in data
-    schema = data["DoctrExportManifest"]
+def test_emit_includes_doctr_export_models(emitted_schemas: dict):
+    assert "DoctrExportManifest" in emitted_schemas
+    assert "DoctrExportProject" in emitted_schemas
+    assert "DoctrExportTaskStats" in emitted_schemas
+    schema = emitted_schemas["DoctrExportManifest"]
     props = schema.get("properties", {})
     assert "schema" in props  # alias, not schema_id
     assert "version" in props

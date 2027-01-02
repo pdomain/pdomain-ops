@@ -100,6 +100,7 @@ async def test_ocr_local_uses_finetuned_predictor(monkeypatch: pytest.MonkeyPatc
     import pdomain_ops.gpu.default_stages as ds
 
     monkeypatch.setenv("PDOMAIN_GPU_BACKEND", "local")
+    monkeypatch.setattr("pdomain_ops.gpu.device._cuda_free_bytes", lambda: 6 * 1024**3)
     # Reset module-level predictor cache so this test stays hermetic.
     ds._predictor_cache.clear()
 
@@ -221,6 +222,7 @@ async def test_ocr_local_predictor_cache_reuses_predictor(
     import pdomain_ops.gpu.default_stages as ds
 
     monkeypatch.setenv("PDOMAIN_GPU_BACKEND", "local")
+    monkeypatch.setattr("pdomain_ops.gpu.device._cuda_free_bytes", lambda: 6 * 1024**3)
     ds._predictor_cache.clear()
 
     fake_det = Path("/fake/det.pt")

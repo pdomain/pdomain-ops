@@ -189,7 +189,10 @@ def test_probe_skips_hardware_scan_when_names_are_known(
     assert calls == []
 
 
-def test_list_devices_always_includes_cpu():
+def test_list_devices_always_includes_cpu(monkeypatch):
+    monkeypatch.setattr(device_probe, "_probe_cuda", lambda _hardware: [])
+    monkeypatch.setattr(device_probe, "_probe_mps", list)
+    monkeypatch.setattr(device_probe, "_detect_unusable_nvidia_hardware", list)
     devices = list_devices()
     assert any(d.id == "cpu" for d in devices)
     cpu = next(d for d in devices if d.id == "cpu")
@@ -204,12 +207,16 @@ def test_cuda_entries_have_vram(monkeypatch):
             DeviceInfoEntry(id="cuda:0", label="Fake GPU", vram_total_mb=8192, vram_free_mb=4096)
         ],
     )
+    monkeypatch.setattr(device_probe, "_probe_mps", list)
+    monkeypatch.setattr(device_probe, "_detect_unusable_nvidia_hardware", list)
     ids = [d.id for d in list_devices()]
     assert "cuda:0" in ids
     assert "cpu" in ids
 
 
 def test_mps_included_when_available(monkeypatch):
+    monkeypatch.setattr(device_probe, "_probe_cuda", lambda _hardware: [])
+    monkeypatch.setattr(device_probe, "_detect_unusable_nvidia_hardware", list)
     monkeypatch.setattr(
         "pdomain_ops.gpu.device_probe._probe_mps",
         lambda: [DeviceInfoEntry(id="mps", label="Apple MPS")],
@@ -220,6 +227,8 @@ def test_mps_included_when_available(monkeypatch):
 
 
 def test_mps_not_included_when_unavailable(monkeypatch):
+    monkeypatch.setattr(device_probe, "_probe_cuda", lambda _hardware: [])
+    monkeypatch.setattr(device_probe, "_detect_unusable_nvidia_hardware", list)
     monkeypatch.setattr(
         "pdomain_ops.gpu.device_probe._probe_mps",
         list,
