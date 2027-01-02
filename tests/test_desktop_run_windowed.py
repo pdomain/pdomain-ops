@@ -401,3 +401,23 @@ def test_run_windowed_default_deps_holds_socket_for_server(monkeypatch: pytest.M
     run_windowed("myapp:app", title="Held", preferred_port=0)
     assert len(seen_socks) == 1
     assert seen_socks[0].fileno() == -1
+
+
+def test_default_start_server_closes_socket_if_setup_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    """If uvicorn setup fails before the thread starts, the held socket is closed."""
+    from pdomain_ops.desktop import _default_start_server
+    from pdomain_ops.suite.ports import bind_listening_socket
+
+    sock = bind_listening_socket(0)
+    port = int(sock.getsockname()[1])
+
+    def _boom(*_args: object, **_kwargs: object) -> object:
+        raise RuntimeError("uvicorn config failed")
+
+    monkeypatch.setattr("uvicorn.Config", _boom)
+    try:
+        with pytest.raises(RuntimeError, match="uvicorn config failed"):
+            _default_start_server("myapp:app", port, sock=sock)
+        assert sock.fileno() == -1
+    finally:
+        sock.close()

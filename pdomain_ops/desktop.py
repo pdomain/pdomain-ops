@@ -149,28 +149,33 @@ def _default_start_server(
     When *sock* is supplied, uvicorn serves directly on that pre-bound listening
     socket and closes it on exit.
     """
-    import uvicorn
+    try:
+        import uvicorn
 
-    config = uvicorn.Config(
-        app_module,
-        host="127.0.0.1",
-        port=port,
-        log_level="error",
-    )
-    server = uvicorn.Server(config)
-    sockets = [sock] if sock is not None else None
+        config = uvicorn.Config(
+            app_module,
+            host="127.0.0.1",
+            port=port,
+            log_level="error",
+        )
+        server = uvicorn.Server(config)
+        sockets = [sock] if sock is not None else None
 
-    def _run() -> None:
-        import asyncio
+        def _run() -> None:
+            import asyncio
 
-        try:
-            asyncio.run(server.serve(sockets=sockets))
-        finally:
-            if sock is not None:
-                sock.close()
+            try:
+                asyncio.run(server.serve(sockets=sockets))
+            finally:
+                if sock is not None:
+                    sock.close()
 
-    t = threading.Thread(target=_run, daemon=True)
-    t.start()
+        t = threading.Thread(target=_run, daemon=True)
+        t.start()
+    except BaseException:
+        if sock is not None:
+            sock.close()
+        raise
 
     def _stop() -> None:
         server.should_exit = True
@@ -481,12 +486,13 @@ def run_windowed(
     - Server death → ``quit_event`` → window closes → teardown.
     - User closes window → ``quit_event`` set → teardown.
 
-    Port selection: the default ``resolve_port`` seam calls
-    :func:`_default_resolve_port` which uses
-    :func:`~pdomain_ops.suite.ports.find_available_port` starting from
-    *preferred_port*.  If *preferred_port* is already in use the next
-    consecutive free port is chosen automatically — no ``EADDRINUSE`` crash.
-    When a custom *deps* is supplied, the caller's ``deps.resolve_port``
+    Port selection: when *deps* is ``None``, the default ``resolve_port`` seam
+    binds and holds a listening socket via
+    :func:`~pdomain_ops.suite.ports.bind_listening_socket` starting from
+    *preferred_port*, then hands that open socket to uvicorn so another process
+    cannot claim the port in between.  If *preferred_port* is already in use
+    the next consecutive free port is chosen automatically — no ``EADDRINUSE``
+    crash.  When a custom *deps* is supplied, the caller's ``deps.resolve_port``
     controls port selection entirely; *preferred_port* has no effect.
 
     Single-instance interaction: the single-instance check reads the pidfile
@@ -502,9 +508,9 @@ def run_windowed(
         deps: Injectable :class:`ShellDeps`.  Defaults to ``None``, in which
             case a :class:`ShellDeps` is constructed with the default seams
             (requires ``[desktop]`` optional extra).  When *deps* is ``None``,
-            the ``resolve_port`` seam is wired to call
-            :func:`_default_resolve_port` with *preferred_port* so the
-            preferred port is honored.
+            the ``resolve_port`` seam binds and holds a listening socket via
+            :func:`~pdomain_ops.suite.ports.bind_listening_socket` starting
+            from *preferred_port* and hands it to ``start_server``.
         preferred_port: The preferred port to bind.  Defaults to ``8004``.
             Only used when *deps* is ``None`` (the default seam construction
             path).  Pass the user's ``--port`` value here so that
